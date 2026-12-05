@@ -1,6 +1,3 @@
-/* style.css — semua urusan tampilan (warna, ukuran, layout) ada di sini.
-   Kerangka layarnya ada di index.html, logika game-nya di script.js. */
-
 :root{
   color-scheme: light;
   --green-deep:#111111; --green-dark:#111111; --green:#C6F16D; --line:#111111;
@@ -29,7 +26,7 @@ button,[role="button"],select,input{min-height:44px}
 button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px 12px}
 @media(min-width:900px){.wrap{max-width:920px}}
-/* ---------- bar paling atas (logo + chip fase) ---------- */
+/* ---------- bar atas ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 2px 12px}
 .brand{font-family:"Archivo Black","Archivo",sans-serif;font-weight:900;letter-spacing:-.02em;font-size:27px;line-height:.95;color:var(--ink);text-transform:uppercase}
 .brand span{display:inline-block;background:var(--yellow);border:var(--border);border-radius:999px;padding:3px 10px 4px;box-shadow:var(--shadow-xs);transform:rotate(-2deg)}
@@ -41,7 +38,7 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .screen.active{display:block;animation:popIn .22s ease}
 @keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.995)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.screen.active{animation:none}}
-/* ---------- gaya umum: panel, tombol, judul ---------- */
+/* ---------- umum ---------- */
 .panel{background:var(--paper);border:var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
 .kicker{display:inline-block;font-weight:900;letter-spacing:.08em;font-size:11.5px;color:var(--ink);text-transform:uppercase;background:var(--lime);border:2.5px solid var(--ink);border-radius:999px;padding:4px 10px;box-shadow:2px 2px 0 var(--ink)}
 h1,h2{font-family:"Archivo Black","Archivo",sans-serif;margin:0;line-height:.98;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);font-weight:900}
@@ -54,7 +51,7 @@ h1,h2{font-family:"Archivo Black","Archivo",sans-serif;margin:0;line-height:.98;
 .btn-ghost{background:var(--white);box-shadow:var(--shadow-xs)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:var(--shadow-xs)}
 .btn-block{width:100%}
-/* ---------- layar awal (atur pemain & tema) ---------- */
+/* ---------- setup ---------- */
 .setup-hero{padding:22px 18px 18px;background:var(--yellow)}
 .setup-hero .kicker{background:var(--white)}
 .setup-hero h1{font-size:41px;margin-top:12px}
@@ -88,7 +85,7 @@ div > .field-label:first-child{margin-top:4px}
 .tier-pill{display:inline-flex;align-items:center;gap:7px;border:2.5px solid var(--ink);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:800;background:var(--white);box-shadow:2px 2px 0 var(--ink)}
 .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);flex:0 0 11px}
 .dot-b{background:var(--bronze)} .dot-s{background:var(--silver)} .dot-g{background:var(--gold)}
-/* ---------- layar daftar kartu (pool) ---------- */
+/* ---------- pool ---------- */
 #screen-pool .kicker{background:var(--yellow)}
 .pool-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
 .pool-tabs button{border:var(--border);background:var(--white);color:var(--ink);border-radius:999px;
@@ -100,7 +97,7 @@ div > .field-label:first-child{margin-top:4px}
 @media(min-width:900px){.pool-grid{grid-template-columns:repeat(5,1fr)}}
 .pool-sec{font-family:"Archivo Black",sans-serif;font-size:22px;font-weight:900;letter-spacing:0;text-transform:uppercase;margin:20px 0 12px;display:flex;align-items:center;gap:9px;background:var(--white);border:var(--border);border-radius:999px;padding:7px 14px;box-shadow:var(--shadow-xs);width:fit-content}
 .pool-sec small{color:var(--muted);font-size:12.5px;letter-spacing:.04em;font-family:"Archivo",sans-serif;font-weight:800}
-/* ---------- tampilan kartu ---------- */
+/* ---------- kartu ---------- */
 .dcard{position:relative;border-radius:18px;overflow:hidden;border:var(--border);aspect-ratio:3/3.9;display:flex;flex-direction:column;background:var(--white);box-shadow:var(--shadow-sm)}
 .dcard .art{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .dcard.tier-bronze .art{background:var(--bronze)}
@@ -119,7 +116,7 @@ div > .field-label:first-child{margin-top:4px}
 .taken-tag{position:absolute;left:0;right:0;bottom:56px;z-index:3;text-align:center}
 .taken-tag span{display:inline-block;background:var(--ink);color:#fff;font-weight:800;font-size:10.5px;letter-spacing:.03em;padding:5px 10px;border-radius:999px;text-transform:uppercase;border:2px solid var(--ink)}
 .taken-tag.dead span{background:var(--white);color:var(--ink)}
-/* ---------- strip info pemain (koin & slot) ---------- */
+/* ---------- pemain ---------- */
 .players{display:grid;gap:12px;margin-bottom:16px}
 .players.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .players.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -143,7 +140,7 @@ div > .field-label:first-child{margin-top:4px}
 .slot .s-empty{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.05em}
 .p-total{margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
 .p-total b{color:var(--ink);font-size:14px;font-weight:900}
-/* ---------- layar lelang ---------- */
+/* ---------- lelang ---------- */
 .auc-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .auc-meta .prog{font-weight:900;letter-spacing:.04em;font-size:13px;color:var(--ink);text-transform:uppercase;background:var(--white);border:2.5px solid var(--ink);border-radius:999px;padding:6px 12px;box-shadow:2px 2px 0 var(--ink)}
 .progbar{height:16px;background:var(--white);border:var(--border);border-radius:99px;overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow-xs)}
@@ -199,14 +196,14 @@ div > .field-label:first-child{margin-top:4px}
 .coin-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;background:var(--blue);border:var(--border);border-radius:16px;padding:11px 14px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:var(--shadow-sm)}
 .coin-info b{color:var(--ink);font-size:16px;font-weight:900}
 .coin-info .warn{color:var(--red);font-weight:800}
-/* ---------- layar oper HP ke pemain berikutnya ---------- */
+/* ---------- oper HP ---------- */
 .handoff{text-align:center;padding:36px 20px 28px;background:var(--pink)}
 .handoff .avatar{width:76px;height:76px;font-size:30px;margin:0 auto 14px;background:var(--white)}
 .handoff .kicker{background:var(--white)}
 .handoff h2{font-size:33px;margin-top:12px}
 .handoff p{color:var(--ink);line-height:1.6;max-width:38ch;margin:12px auto 24px;font-size:15.5px;font-weight:600}
 .eye-ic{width:52px;height:52px;margin:0 auto 10px;color:var(--ink)}
-/* ---------- layar hasil rebutan & hasil akhir ---------- */
+/* ---------- hasil ---------- */
 .reveal-head{text-align:center;padding:10px 0 6px}
 .reveal-head .kicker{background:var(--yellow)}
 .reveal-head h2{font-size:35px;margin-top:10px;text-shadow:3px 3px 0 var(--yellow)}
@@ -270,7 +267,7 @@ div > .field-label:first-child{margin-top:4px}
 .round-step.done{background:var(--lime);color:var(--ink)}
 #screen-pick-result .panel, #screen-result .panel{background:var(--paper)}
 
-/* judul yang berdiri sendiri di background ungu dikasih alas ala stiker biar kebaca */
+/* judul di background ungu dikasih alas putih biar kebaca */
 #screen-pool>h2, #screen-pick>h2{display:inline-block;background:var(--white);border:var(--border);border-radius:16px;padding:8px 14px;box-shadow:var(--shadow-sm);margin-top:12px}
 #screen-pool>p.muted, #screen-pick>p.muted{background:rgba(255,255,255,.88);border:2.5px solid var(--ink);border-radius:14px;padding:9px 13px;box-shadow:2px 2px 0 var(--ink);color:var(--ink);font-weight:600}
 #screen-pick-result .reveal-head h2, #screen-reveal .reveal-head h2{display:inline-block;background:var(--white);border:var(--border);border-radius:16px;padding:8px 16px;box-shadow:var(--shadow-sm);text-shadow:none;margin-top:12px}

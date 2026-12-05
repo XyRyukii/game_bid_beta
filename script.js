@@ -1,26 +1,24 @@
-/* script.js — semua logika game: setup, pick, lelang, hasil.
-   Data kartunya ada di data.js, tampilannya di style.css, kerangka layarnya di index.html. */
 "use strict";
-/* ================= STATE: variabel global & setting game ================= */
+/* ===== STATE ===== */
 var START_COINS = 200, SLOTS = 4, AUCTION_SECONDS = 15;
-var G = null; // data game yang lagi jalan (pemain, kartu, bid, dll)
+var G = null; // state game yang lagi jalan
 var setupCount = 2;
-var setupMode = "hotseat"; // "hotseat" = gantian di satu HP, "bot" = lawan bot
+var setupMode = "hotseat"; // hotseat | bot
 var setupBots = 1;
 var BOT_NAMES = ["Bot Riko","Bot Salsa","Bot Damar","Bot Nadia"];
 var setupThemeIdx = Math.floor(Math.random()*THEMES.length);
 var poolFilter = "all";
-var poolReturn = "setup"; // pool dibuka dari mana: "setup" atau "auction" (buat tau tombol kembali ke mana)
+var poolReturn = "setup"; // setup | auction
 var previewPool = null;
 var timerId = null, timerLeft = 0;
 var botTimerId = null;
-var pickSelected = null; // index kartu di pool yang lagi diklik pemain di layar pick
-var handoffMode = "auction"; // layar oper HP ini buat lanjut ke "auction" atau "pick"
-var PICK_ROUNDS = ["bronze","silver","gold","gold"]; // 4 ronde pick = 4 slot: Bronze, Silver, Gold, Gold. Tiap ronde cuma boleh pilih 1 kartu
+var pickSelected = null; // pool index yang lagi dipilih di layar pick
+var handoffMode = "auction"; // auction | pick
+var PICK_ROUNDS = ["bronze","silver","gold","gold"]; // 4 ronde = 4 slot, tiap ronde pick 1 kartu
 
 function totalPlayersSetup(){ return setupMode==="bot" ? 1+setupBots : setupCount }
 function poolSizes(n){
-  // kartu di pool dipotong sesuai jumlah pemain: cukup buat ngisi semua slot + dikit cadangan kalau ada kartu hangus
+  // pool disesuaikan jumlah pemain + sedikit cadangan
   return { bronze: n+2, silver: n+2, gold: n*2+2 };
 }
 function poolTotal(n){ var s=poolSizes(n); return s.bronze+s.silver+s.gold }
@@ -30,7 +28,7 @@ function buildPool(theme, n){
   ["bronze","silver","gold"].forEach(function(t){
     var items = theme.items.filter(function(x){return x.t===t}).slice();
     items.sort(function(a,b){return b.p-a.p});
-    var best = items[0]; // kartu terkuat di tiap tier pasti masuk pool, sisanya diacak
+    var best = items[0]; // kartu terkuat tiap tier pasti masuk pool
     var rest = shuffle(items.slice(1));
     var picked = [best].concat(rest.slice(0, Math.max(0, sizes[t]-1)));
     shuffle(picked);
@@ -56,7 +54,7 @@ function show(id){
 }
 function setPhase(t){$("phaseText").textContent=t}
 
-/* ================= CARDS: bikin tampilan kartu ================= */
+/* ===== CARDS ===== */
 function cardHTML(c, opts){
   opts = opts||{};
   var taken = "";
@@ -64,8 +62,7 @@ function cardHTML(c, opts){
     if(c.takenBy==="dead") taken = '<div class="taken-tag dead"><span>Hangus</span></div>';
     else taken = '<div class="taken-tag"><span>Punya '+escapeHTML(G.players[c.takenBy].name)+'</span></div>';
   }
-  // Power kartu nggak boleh muncul di layar manapun selama main. c.p cuma dipakai diam-diam buat nentuin juara.
-  // Label BEST juga disembunyiin. Pemain harus nebak sendiri kartu mana yang paling kuat di tier-nya.
+  // power & label BEST sengaja nggak ditampilin, pemain harus nebak sendiri
   return '<div class="dcard tier-'+c.t+(c.takenBy!=null?' taken':'')+'">'
     + '<div class="art"><span class="tier-tag">'+tierLabel(c.t)+'</span>'
     + '<span class="mono">'+initials(c.n)+'</span></div>'
@@ -74,7 +71,7 @@ function cardHTML(c, opts){
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
 
-/* ================= PLAYERS STRIP: bar info pemain ================= */
+/* ===== PLAYERS STRIP ===== */
 function playersHTML(activeIdx){
   var html = '<div class="players n'+G.players.length+'">';
   G.players.forEach(function(pl,i){
@@ -94,7 +91,7 @@ function playersHTML(activeIdx){
   return html + '</div>';
 }
 
-/* ================= SETUP: layar awal ================= */
+/* ===== SETUP ===== */
 function renderSetupTheme(){
   var t = THEMES[setupThemeIdx];
   $("themeName").textContent = t.name;
@@ -182,7 +179,7 @@ function startGame(){
 }
 $("btnStart").addEventListener("click",startGame);
 
-/* ================= POOL SCREEN: layar lihat daftar kartu ================= */
+/* ===== POOL SCREEN ===== */
 function poolCounts(pool){
   return { all:pool.length,
     bronze:pool.filter(function(c){return c.t==="bronze"}).length,
@@ -199,13 +196,12 @@ function renderPool(pool, title, desc){
   }).join("");
   var body="";
   var tiers = poolFilter==="all" ? ["bronze","silver","gold"] : [poolFilter];
-  // urutan tab-nya gold/silver/bronze, tapi section kartunya mulai dari bronze dulu (sesuai urutan draft)
+  // tab urutannya gold dulu, tapi section mulai dari bronze
   tiers.forEach(function(t){
     var cards = pool.filter(function(c){return c.t===t});
     if(!cards.length) return;
     body += '<div class="pool-sec"><span class="dot dot-'+(t==="bronze"?"b":t==="silver"?"s":"g")+'"></span>'+tierLabel(t)+' <small>'+cards.length+' kartu</small></div>';
-    // Urutan tampil diacak tiap renderPool dipanggil. Yang diacak salinannya (slice),
-    // jadi urutan & data asli pool (power/tier) nggak ikut berubah.
+    // diacak pakai salinan, jadi data asli pool nggak berubah
     var displayCards = shuffle(cards.slice());
     body += '<div class="pool-grid">'+displayCards.map(function(c){return cardHTML(c)}).join("")+'</div>';
   });
@@ -237,7 +233,7 @@ $("btnViewPool").addEventListener("click",function(){
   show("screen-pool"); setPhase("Lihat kartu");
 });
 
-/* ================= PICK FLOW: tahap pilih kartu diam-diam ================= */
+/* ===== PICK FLOW ===== */
 function roundTier(){ return G.rounds[G.roundIdx] }
 function roundStepsHTML(){
   var html="";
@@ -315,14 +311,12 @@ function renderPick(){
   $("pickDesc").innerHTML = G.isRepick ? "Kamu kalah rebutan tadi.<br>Sekarang pilih kartu lain di level ini." : "Ketuk 1 kartu untuk memilih.<br><br>Kalau cuma kamu yang memilihnya, kartu itu langsung jadi milikmu.<br>Kalau ada yang memilih juga, kalian rebutan lewat bid.";
   $("pickBanner").innerHTML = '<span class="avatar av-'+idx+'">'+initials(pl.name)+'</span><div><b>'+escapeHTML(pl.name)+', giliranmu memilih</b><span>Coin: '+pl.coins+' • Kartu: '+pl.slots.length+' dari '+SLOTS+'</span></div>';
   var avail = availableForTier(tier);
-  // Posisi kartu diacak, jadi urutannya nggak bisa dijadiin petunjuk kekuatan. Pemain milih murni dari tebakan sendiri.
+  // posisi diacak biar urutan nggak jadi petunjuk kekuatan
   var shuffledAvail = shuffle(avail.slice());
   $("pickGrid").innerHTML = shuffledAvail.map(function(pi){
     var c = G.pool[pi];
-    // kartu digambar tanpa overlay "sudah diambil" (di sini semua masih tersedia), terus dikasih penanda bisa-diklik lewat wrapper
     return '<div data-pick="'+pi+'" role="button" tabindex="0" aria-label="Pilih '+escapeHTML(c.n)+'">'+cardHTML({n:c.n,s:c.s,p:c.p,t:c.t,takenBy:null,best:c.best})+'</div>';
   }).join("");
-  // kasih tanda ke elemen grid biar bisa diklik
   var kids = $("pickGrid").children;
   for(var k=0;k<kids.length;k++){ var dc = kids[k].querySelector(".dcard"); if(dc) dc.classList.add("selectable"); }
   $("pickSelectedInfo").textContent = "Ketuk 1 kartu untuk memilih.";
@@ -349,7 +343,7 @@ $("btnConfirmPick").addEventListener("click",function(){
   nextPickTurn();
 });
 function resolvePicks(){
-  var groups = {}; // peta: index kartu di pool -> daftar index pemain yang milih kartu itu
+  var groups = {}; // poolIdx -> [playerIdx]
   Object.keys(G.picks).forEach(function(k){
     var pi = G.picks[k]; if(pi===null || pi===undefined) return;
     if(!groups[pi]) groups[pi]=[];
@@ -361,7 +355,7 @@ function resolvePicks(){
     if(groups[pi].length===1) free.push({cardIdx:pi, players:groups[pi]});
     else contested.push({cardIdx:pi, players:groups[pi]});
   });
-  // kartu yang cuma dipilih satu orang: langsung gratis buat dia, nggak perlu rebutan
+  // kartu cuma dipilih satu orang: langsung gratis
   free.forEach(function(f){
     var pi = f.players[0]; var c = G.pool[f.cardIdx];
     G.players[pi].slots.push(c); c.takenBy = pi;
@@ -381,7 +375,6 @@ function renderPickResult(){
   var hasContest = G.lastPickContested.length>0;
   $("pickResultSub").textContent = hasContest ? "Ada yang pilih kartu yang sama nih. Rebutan lewat bid!" : (G.pending.length===0 ? "Semua memilih kartu yang berbeda, jadi semua langsung dapat kartunya." : "Yang pilihannya tidak samaan sudah dapat kartu. Yang belum dapat, memilih lagi.");
   var html="";
-  // tampilin semua pilihan di ronde ini, urut sesuai pemain
   var rows = Object.keys(G.picks).map(function(k){return parseInt(k,10)}).sort(function(a,b){return a-b});
   rows.forEach(function(pi){
     var cardIdx = G.picks[pi]; if(cardIdx===null||cardIdx===undefined) return;
@@ -390,7 +383,7 @@ function renderPickResult(){
     var status = isContested ? '<span style="color:#111111">Direbutkan lewat bid</span>' : '<span style="color:var(--green-deep)">Langsung dapat</span>';
     html += '<div class="pick-row '+(isContested?'contested':'free')+'"><span class="avatar av-'+pi+'" style="width:36px;height:36px;flex-basis:36px;font-size:14px">'+initials(G.players[pi].name)+'</span><div style="min-width:0"><div class="pr-card">'+escapeHTML(G.players[pi].name)+(G.players[pi].isBot?'<span class="bot-tag">BOT</span>':'')+'</div><div class="muted" style="font-size:13px;font-weight:600">'+escapeHTML(c.n)+' • '+tierLabel(c.t)+'</div></div><div class="pr-status">'+status+'</div></div>';
   });
-  // bot atau pemain yang pilihannya nggak kecatat (misal pool udah habis). Cuma buat jaga-jaga
+  // jaga-jaga kalau pilihan nggak kecatat
   $("pickSummary").innerHTML = html || '<p class="muted">Tidak ada pick.</p>';
   $("pickResultPlayers").innerHTML = playersHTML(-1);
   var btn = $("btnPickResultNext");
@@ -413,11 +406,10 @@ function nextPickRound(){
 function startNextContest(){
   if(G.contestIdx>=G.contestQueue.length){
     G.inContest = false;
-    // semua rebutan udah kelar. Yang masih "pending" berarti kalah bid, jadi wajib pilih lagi di tier yang sama
+    // yang masih pending = kalah bid, wajib pick lagi di tier yang sama
     if(G.pending.length>0){
       if(availableForTier(roundTier()).length===0){ G.pending=[]; nextPickRound(); return; }
       G.isRepick = true;
-      // nggak pakai layar hasil pick buat info singkat, langsung masuk pick ulang per pemain (nanti dijelasin di layar oper HP)
       startPickSubphase();
       return;
     }
@@ -436,7 +428,7 @@ function startNextContest(){
   startTurn();
 }
 
-/* ================= AUCTION FLOW: tahap lelang kartu rebutan ================= */
+/* ===== AUCTION FLOW ===== */
 function currentCard(){ return G.pool[G.cardIdx] }
 function phaseCap(t){ return t==="bronze" ? 2 : (t==="silver" ? 3 : SLOTS) }
 function phaseOpen(t){
@@ -466,11 +458,11 @@ function nextCard(){
   if(idx<0){ showResult(); return; }
   G.cardIdx = idx;
   G.auctionNo = (G.auctionNo||0)+1;
-  G.bids = G.players.map(function(){return null}); // bid terakhir tiap pemain. null = belum pernah bid di kartu ini
-  G.out = G.players.map(function(){return false}); // true = udah Pass, jadi keluar dari lelang kartu ini
+  G.bids = G.players.map(function(){return null}); // null = belum pernah bid
+  G.out = G.players.map(function(){return false}); // true = udah pass
   G.bidderOrder = eligibleBidders();
   G.turnPos = 0;
-  timerLeft = AUCTION_SECONDS*10; // timer lelang 15 detik, di-reset tiap ada bid baru
+  timerLeft = AUCTION_SECONDS*10;
   startTurn();
 }
 function currentHighest(){
@@ -490,7 +482,6 @@ function startTurn(){
   var idx = G.bidderOrder[G.turnPos];
   var pl = G.players[idx];
   if(pl.isBot){
-    // giliran bot: langsung ke layar lelang, timer jalan, bot bid sendiri
     renderAuction();
     show("screen-auction"); setPhase("Rebutan");
     startAuctionClock();
@@ -498,13 +489,13 @@ function startTurn(){
     return;
   }
   if(G.mode==="bot"){
-    // mode lawan bot manusianya cuma satu, jadi nggak perlu layar oper HP
+    // mode bot cuma 1 manusia, skip layar oper HP
     renderAuction();
     show("screen-auction"); setPhase("Rebutan");
     startAuctionClock();
     return;
   }
-  // layar oper HP: timer lelang berhenti dulu selama HP lagi diserahin, lanjut lagi pas layar bid muncul
+  // timer berhenti selama HP diserahin
   handoffMode = "auction";
   pauseAuctionClock();
   $("handoffAvatar").innerHTML = '<span class="avatar av-'+idx+'" style="margin:0 auto">'+initials(pl.name)+'</span>';
@@ -617,7 +608,6 @@ function lockedCount(){
   return G.bidderOrder.filter(function(i){return G.bids[i]!==null}).length;
 }
 function updateHighestBox(){
-  // Bid-nya terbuka: bid tertinggi dan bid terakhir tiap pemain kelihatan semua.
   var hi = currentHighest();
   $("hbNum").textContent = hi.idx>=0 ? hi.bid : "–";
   $("hbLead").textContent = hi.idx>=0 ? G.players[hi.idx].name : "Belum ada bid";
@@ -638,8 +628,7 @@ function updateHighestBox(){
   $("bidTableBody").innerHTML = rows;
 }
 function nextTurnPos(){
-  // Cari pemain berikutnya yang masih ikut lelang dan bukan yang lagi mimpin bid.
-  // Yang lagi mimpin nggak perlu bid lawan dirinya sendiri. Kalau udah nggak ada yang bisa bales, lelang selesai.
+  // cari pemain berikutnya yang masih ikut & bukan pemimpin bid
   var n=G.bidderOrder.length;
   var leader=currentHighest().idx;
   for(var k=1;k<=n;k++){
@@ -656,9 +645,9 @@ function lockBid(val){
   var idx=G.bidderOrder[G.turnPos];
   if(val>0){
     G.bids[idx]=val;
-    timerLeft = AUCTION_SECONDS*10; // ada bid baru: timer balik lagi ke 15 detik
+    timerLeft = AUCTION_SECONDS*10;
   } else {
-    G.out[idx]=true; // Pass = keluar dari lelang kartu ini, timer nggak di-reset
+    G.out[idx]=true; // Pass = keluar, timer nggak reset
     if(G.bids[idx]===null) G.bids[idx]=0;
   }
   var np = nextTurnPos();
@@ -669,7 +658,7 @@ function lockBid(val){
 $("btnLock").addEventListener("click",function(){ lockBid(G.bidValue) });
 $("btnPass").addEventListener("click",function(){ lockBid(0) });
 
-/* timer lelang: 15 detik, di-reset tiap ada bid baru, kalau habis lelang langsung selesai */
+/* timer lelang: reset tiap ada bid baru, habis = lelang selesai */
 function startAuctionClock(){
   if(timerId) return;
   renderTimer();
@@ -677,7 +666,7 @@ function startAuctionClock(){
     timerLeft--;
     renderTimer();
     if(timerLeft<=0){
-      // 15 detik nggak ada bid baru: lelang selesai, bid yang belum dikunci nggak dihitung
+      // bid yang belum dikunci nggak dihitung
       stopBotTimer();
       revealCard();
     }
@@ -694,11 +683,11 @@ function renderTimer(){
 function pauseAuctionClock(){ if(timerId){clearInterval(timerId); timerId=null} }
 function stopTimer(){ pauseAuctionClock() }
 
-/* ================= REVEAL: pengumuman pemenang rebutan ================= */
+/* ===== REVEAL ===== */
 function revealCard(){
   stopTimer();
   var c = currentCard();
-  // pemenang = bid tertinggi yang lebih dari 0. Kalau seri, yang duluan di urutan bidderOrder menang
+  // menang = bid tertinggi > 0, seri = yang duluan di bidderOrder
   var winIdx=-1, winBid=0;
   G.bidderOrder.forEach(function(i){
     var b=G.bids[i]||0;
@@ -709,11 +698,11 @@ function revealCard(){
     pl.coins -= winBid;
     pl.slots.push(c);
     c.takenBy = winIdx;
-    // pemenang udah beres buat ronde ini. Yang kalah tetap di "pending", nanti pilih lagi di tier yang sama
+    // pemenang beres, yang kalah tetap pending
     if(G.inContest) G.pending = G.pending.filter(function(x){return x!==winIdx});
   } else {
     c.takenBy = "dead";
-    // nggak ada pemenang: semua yang tadi rebutan tetap pending dan wajib milih kartu lain di tier yang sama
+    // nggak ada pemenang: semua tetap pending
   }
   G.lastReveal = {winIdx:winIdx, winBid:winBid};
   renderReveal();
@@ -768,7 +757,7 @@ $("btnNextCard").addEventListener("click",function(){
   nextPickRound();
 });
 
-/* ================= RESULT: hasil akhir & peringkat ================= */
+/* ===== RESULT ===== */
 function showResult(){
   stopTimer();
   var ranked = G.players.map(function(pl,i){return {pl:pl,i:i,tp:totalPower(pl)}})
@@ -792,7 +781,6 @@ function showResult(){
 $("btnRematch").addEventListener("click",function(){
   var next; do{ next=Math.floor(Math.random()*THEMES.length) }while(THEMES[next].id===G.theme.id && THEMES.length>1);
   setupThemeIdx=next;
-  // pemain (termasuk bot) dan mode-nya tetap sama
   var theme=THEMES[setupThemeIdx];
   var mode=G.mode;
   var players=G.players.map(function(p){return {name:p.name, coins:START_COINS, slots:[], isBot:!!p.isBot}});
@@ -804,6 +792,6 @@ $("btnToSetup").addEventListener("click",function(){
   stopTimer(); renderSetupTheme(); renderNameInputs(); show("screen-setup"); setPhase("Mulai");
 });
 
-/* init: jalanin tampilan awal pas halaman dibuka */
+/* init */
 renderSetupTheme();
 renderNameInputs();

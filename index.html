@@ -20,7 +20,7 @@
   </div>
   <div class="gold-rule"></div>
 
-  <!-- ============ LAYAR AWAL: atur pemain & tema ============ -->
+  <!-- ===== SETUP ===== -->
   <section class="screen active" id="screen-setup">
     <div class="panel setup-hero">
       <div class="kicker">Game rebutan kartu</div>
@@ -80,7 +80,7 @@
     </div>
   </section>
 
-  <!-- ============ LAYAR POOL: lihat daftar kartu ============ -->
+  <!-- ===== POOL ===== -->
   <section class="screen" id="screen-pool">
     <div class="kicker" id="poolKicker">Kartu</div>
     <h2 style="font-size:32px" id="poolTitle">Semua kartu</h2>
@@ -91,7 +91,7 @@
     </div>
   </section>
 
-  <!-- ============ LAYAR OPER HP: kasih HP ke pemain berikutnya ============ -->
+  <!-- ===== OPER HP ===== -->
   <section class="screen" id="screen-handoff">
     <div class="panel handoff">
       <svg class="eye-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -103,7 +103,7 @@
     </div>
   </section>
 
-  <!-- ============ LAYAR PICK: pilih kartu diam-diam ============ -->
+  <!-- ===== PICK ===== -->
   <section class="screen" id="screen-pick">
     <div id="pickPlayers"></div>
     <div class="round-steps" id="pickSteps"></div>
@@ -118,7 +118,7 @@
     </div>
   </section>
 
-  <!-- ============ HASIL PICK: siapa milih apa ketahuan di sini ============ -->
+  <!-- ===== HASIL PICK ===== -->
   <section class="screen" id="screen-pick-result">
     <div class="reveal-head">
       <div class="kicker" id="pickResultKicker">Hasil Pick</div>
@@ -132,7 +132,7 @@
     </div>
   </section>
 
-  <!-- ============ LAYAR LELANG: bid-bidan kartu rebutan ============ -->
+  <!-- ===== LELANG ===== -->
   <section class="screen" id="screen-auction">
     <div id="playersStrip"></div>
 
@@ -205,7 +205,7 @@
     </div>
   </section>
 
-  <!-- ============ HASIL REBUTAN: siapa menang & harga akhirnya ============ -->
+  <!-- ===== HASIL REBUTAN ===== -->
   <section class="screen" id="screen-reveal">
     <div class="reveal-head">
       <div class="kicker">Hasil rebutan</div>
@@ -224,7 +224,7 @@
     </div>
   </section>
 
-  <!-- ============ HASIL AKHIR: juara & peringkat ============ -->
+  <!-- ===== HASIL AKHIR ===== -->
   <section class="screen" id="screen-result">
     <div class="panel champ">
       <svg class="crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.2-9.2L14.5 13 12 5.8 9.5 13 4.2 8.8 3 18Z"/><rect x="3" y="19" width="18" height="2" rx="1"/></svg>
@@ -242,7 +242,7 @@
 
 </div>
 
-<!-- urutan script jangan ditukar: data.js dulu (isi kartu), baru script.js (logika game) -->
+<!-- data.js harus dimuat sebelum script.js -->
 <script src="data.js"></script>
 <script src="script.js"></script>
 </body>

@@ -1,8 +1,5 @@
-/* data.js — isinya cuma data kartu tiap tema. Nggak ada logika di sini.
-   Power (p) itu rahasia: nggak pernah ditampilin ke pemain, cuma dipakai buat nentuin juara di akhir.
-   File ini harus dimuat duluan sebelum script.js, soalnya script.js langsung butuh THEMES pas load. */
 "use strict";
-/* ================= DATA: daftar kartu per tema (nama, keterangan, power, tier) ================= */
+/* ===== DATA ===== */
 var THEMES = [
   { id:"bola", name:"Pemain Bola", sub:"Dari pemain biasa sampai legenda.",
     items:[
