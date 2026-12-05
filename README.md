@@ -1,6 +1,6 @@
 # Player Draft
 
-Game bid gantian 1 HP untuk 2-3 pemain.
+Game bid gantian 1 HP untuk 2-3 pemain(online soon)
 
 - Tiap pemain mulai dengan 200 coin
 - Tiap orang kumpulin 4 slot, pemenang dari total power 4 slot tertinggi
