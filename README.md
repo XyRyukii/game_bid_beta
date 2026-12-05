@@ -2,7 +2,7 @@
 
 Game rebutan kartu lewat bid, Bisa 2-3 pemain (mode online soon). sementara local coop / lawan Bot.
 
-## Aturan singkat
+## Aturannya
 
 - Tiap pemain mulai dengan 200 coin.
 - Tujuannya ngisi 4 slot card. Siapa yang total power-nya paling gede, dia menang.
@@ -13,6 +13,6 @@ Game rebutan kartu lewat bid, Bisa 2-3 pemain (mode online soon). sementara loca
 - Kalau kalah bid, kamu pilih lagi kartu lain di tier yang sama.
 - Posisi kartu diacak dan power-nya disembunyiin. Angkanya nggak ditampilin,  dipakai sistemnya buat nentuin juara di akhir.
 
-## Cara main
+## Cara mainnya
 
 Buka `index.html` di browser HP atau laptop.
