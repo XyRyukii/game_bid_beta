@@ -1,15 +1,18 @@
 # Player Draft
 
-Game bid gantian 1 HP untuk 2-3 pemain(online soon)
+Game rebutan kartu lewat bid, mainnya gantian di satu HP. Bisa 2-3 pemain (mode online menyusul). Kalau main sendiri, ada mode lawan Bot.
 
-- Tiap pemain mulai dengan 200 coin
-- Tiap orang kumpulin 4 slot, pemenang dari total power 4 slot tertinggi
-- Tema diacak tiap game: Pemain Bola, Pemain Basket, Karakter Anime, Makanan Terenak, Superhero, Karakter Kartun
-- Urutan ronde: Bronze, Silver, Gold, Gold
-- Sebelum bid, tiap pemain pick 1 kartu dulu. Kalau pick sama, baru bid. Kalau beda, langsung dapet gratis.
-- Kalau kalah bid, wajib pick lagi kartu lain di tier yang sama
-- Bid terbuka, wajib di atas bid tertinggi. Timer lelang 15 detik, reset tiap ada bid baru
-- Ada mode Vs Bot
-- Posisi kartu diacak dan power kartu disembunyikan, cuma dipakai internal buat nentuin juara
+## Aturan singkat
 
-Cara main: buka `index.html` di browser HP atau laptop.
+- Tiap pemain mulai dengan 200 coin.
+- Tujuannya ngisi 4 slot. Siapa yang total power-nya paling gede, dia menang.
+- Temanya diacak tiap game: Pemain Bola, Pemain Basket, Karakter Anime, Makanan Terenak, Superhero, atau Karakter Kartun.
+- Ada 4 ronde: Bronze, Silver, Gold, Gold.
+- Tiap ronde, semua pemain pilih 1 kartu dulu. Kalau pilihannya beda, kartunya langsung jadi punyamu. Kalau ada yang sama, kartunya direbutin lewat bid.
+- Bid-nya terbuka dan harus lebih tinggi dari bid sebelumnya. Timer 15 detik, balik lagi ke 15 tiap ada bid baru.
+- Kalau kalah bid, kamu pilih lagi kartu lain di tier yang sama.
+- Posisi kartu diacak dan power-nya disembunyiin. Angkanya nggak ditampilin, cuma dipakai buat nentuin juara di akhir.
+
+## Cara main
+
+Buka `index.html` di browser HP atau laptop.
