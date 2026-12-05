@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Player Draft — Game Bid Gantian 1 HP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#081226; --bg2:#0A1930;
+    --panel:#0E2142; --panel2:#12294D; --panel3:#0B1B36;
+    --line:rgba(148,178,219,.16); --line-strong:rgba(148,178,219,.28);
+    --text:#EDF2F8; --muted:#93A5BE; --muted2:#6E84A3;
+    --gold:#F0B93E; --gold-deep:#B97F0E; --gold-soft:rgba(240,185,62,.14);
+    --silver:#C3D2E4; --bronze:#D08A52;
+    --green:#3ECF6E; --red:#FF6B6B;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Barlow",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(35,84,160,.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 110%, rgba(240,185,62,.07), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    color:var(--text); min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,[role="button"],select,input{min-height:44px}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+  @media(min-width:900px){.wrap{max-width:920px}}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px 10px}
+  .brand{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.06em;font-size:24px;line-height:1}
+  .brand span{color:#57B6FF}
+  .phase-chip{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.14em;font-size:13px;color:var(--muted);text-transform:uppercase;text-align:right}
+  .phase-chip b{display:block;color:var(--text);font-size:15px}
+  .gold-rule{height:3px;background:linear-gradient(90deg,var(--gold),rgba(240,185,62,0));border-radius:2px;margin:2px 0 14px}
+
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.screen.active{animation:none}}
+
+  /* ---------- generic ---------- */
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .kicker{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.18em;font-size:12px;color:var(--gold);text-transform:uppercase}
+  h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.02;text-transform:uppercase}
+  .muted{color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1px solid var(--line-strong);
+    background:var(--panel2);color:var(--text);font-weight:700;font-size:15px;padding:10px 16px;min-height:48px}
+  .btn:active{transform:scale(.98)}
+  .btn-gold{background:linear-gradient(180deg,#FFD25E,var(--gold) 55%,#D99A17);color:#221A02;border-color:#8a5f06;
+    font-family:"Barlow Condensed",sans-serif;font-size:19px;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 18px rgba(240,185,62,.22)}
+  .btn-ghost{background:transparent}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+  .btn-block{width:100%}
+
+  /* ---------- setup ---------- */
+  .setup-hero{padding:22px 18px 18px;text-align:left}
+  .setup-hero h1{font-size:44px;font-weight:800}
+  .setup-hero h1 em{font-style:normal;color:var(--gold)}
+  .setup-hero p{color:var(--muted);font-size:15.5px;line-height:1.5;margin:10px 0 0;max-width:46ch}
+  .rules{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .rule{background:var(--panel3);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+  .rule b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;color:var(--gold);line-height:1}
+  .rule span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .seg{display:flex;background:var(--panel3);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+  .seg button{flex:1;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:700;font-size:15px;min-height:44px}
+  .seg button.on{background:var(--gold);color:#221A02}
+  .field-label{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.14em;font-size:12.5px;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
+  .name-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:19px;color:#0A1930}
+  .av-0{background:linear-gradient(135deg,#57B6FF,#2B6CB0)} .av-1{background:linear-gradient(135deg,#FF8A5C,#D64545)} .av-2{background:linear-gradient(135deg,#3ECF6E,#1E8A4C)}
+  .txt-in{flex:1;background:var(--panel3);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    font-family:inherit;font-size:16px;font-weight:600;padding:10px 12px;min-height:48px;width:100%}
+  .txt-in:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+  .theme-box{display:flex;align-items:center;gap:12px;background:var(--panel3);border:1px solid var(--gold);border-radius:12px;padding:12px 14px}
+  .theme-box .t-name{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:800;text-transform:uppercase;line-height:1}
+  .theme-box .t-sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .icon-btn{width:48px;height:48px;flex:0 0 48px;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel2);color:var(--gold);display:flex;align-items:center;justify-content:center}
+  .tier-legend{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .tier-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--panel3)}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .dot-b{background:var(--bronze)} .dot-s{background:var(--silver)} .dot-g{background:var(--gold)}
+
+  /* ---------- pool ---------- */
+  .pool-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 14px}
+  .pool-tabs button{border:1px solid var(--line);background:var(--panel3);color:var(--muted);border-radius:999px;
+    font-weight:700;font-size:13.5px;padding:8px 14px;min-height:40px}
+  .pool-tabs button.on{background:var(--text);color:#0A1930;border-color:var(--text)}
+  .pool-tabs button .cnt{opacity:.65;font-weight:600;margin-left:4px}
+  .pool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(min-width:900px){.pool-grid{grid-template-columns:repeat(5,1fr)}}
+  .pool-sec{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:18px 0 10px;display:flex;align-items:baseline;gap:8px}
+  .pool-sec small{color:var(--muted);font-size:13px;letter-spacing:.1em}
+
+  /* ---------- draft card ---------- */
+  .dcard{position:relative;border-radius:12px;overflow:hidden;border:2px solid #44597A;aspect-ratio:3/3.9;display:flex;flex-direction:column;background:#16283F}
+  .dcard.tier-bronze{border-color:#8A5A33}
+  .dcard.tier-silver{border-color:#8FA5BC}
+  .dcard.tier-gold{border-color:var(--gold);box-shadow:0 0 0 1px rgba(240,185,62,.35),0 10px 26px rgba(240,185,62,.12)}
+  .dcard .art{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .dcard.tier-bronze .art{background:linear-gradient(160deg,#5A3A22,#2A1D12 70%)}
+  .dcard.tier-silver .art{background:linear-gradient(160deg,#4A5E77,#1D2C42 70%)}
+  .dcard.tier-gold .art{background:linear-gradient(160deg,#6E5510,#2E2304 75%)}
+  .dcard .art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 10px,transparent 10px 22px)}
+  .dcard .mono{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:52px;line-height:1;color:rgba(255,255,255,.92);text-shadow:0 4px 18px rgba(0,0,0,.45);z-index:1}
+  .dcard.tier-gold .mono{color:#FFE9A8}
+  .dcard .pwr{position:absolute;top:8px;right:8px;z-index:2;background:rgba(4,10,22,.78);border:1px solid var(--line-strong);
+    border-radius:8px;padding:3px 7px;text-align:center;line-height:1}
+  .dcard .pwr b{font-family:"Barlow Condensed",sans-serif;font-size:17px;display:block}
+  .dcard .pwr span{font-size:8.5px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+  .dcard .tier-tag{position:absolute;top:8px;left:8px;z-index:2;font-family:"Barlow Condensed",sans-serif;font-weight:700;
+    font-size:10.5px;letter-spacing:.16em;padding:4px 7px;border-radius:6px;background:rgba(4,10,22,.78)}
+  .tier-bronze .tier-tag{color:var(--bronze)} .tier-silver .tier-tag{color:var(--silver)} .tier-gold .tier-tag{color:var(--gold)}
+  .dcard .cname{background:#0A1526;border-top:1px solid var(--line);padding:8px 8px 7px;text-align:center}
+  .dcard .cname b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:16.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcard .cname span{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcard.taken{filter:grayscale(.75);opacity:.62}
+  .taken-tag{position:absolute;left:0;right:0;bottom:52px;z-index:3;text-align:center}
+  .taken-tag span{display:inline-block;background:var(--gold);color:#221A02;font-weight:800;font-size:11px;letter-spacing:.06em;padding:4px 9px;border-radius:6px;text-transform:uppercase}
+  .taken-tag.dead span{background:#54677F;color:#DCE6F2}
+
+  /* ---------- players strip ---------- */
+  .players{display:grid;gap:8px;margin-bottom:14px}
+  .players.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .players.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:560px){.players.n3{grid-template-columns:1fr}}
+  .pcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:10px 11px;min-width:0;overflow:hidden}
+  .pcard.turn{border-color:var(--gold);box-shadow:0 0 0 1px rgba(240,185,62,.4)}
+  .pcard .p-head{display:flex;align-items:center;gap:8px}
+  .pcard .avatar{width:34px;height:34px;flex-basis:34px;font-size:15px;border-radius:8px}
+  .pcard .p-name{font-weight:800;font-size:14.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .p-coin{margin-left:auto;display:flex;align-items:center;gap:5px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;color:var(--gold);white-space:nowrap}
+  .coin-ic{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE9A8,var(--gold) 60%,var(--gold-deep));display:inline-block;flex:0 0 15px}
+  .slots{display:flex;gap:5px;margin-top:9px}
+  .slot{flex:1;aspect-ratio:1/1.06;border-radius:7px;border:1.5px dashed rgba(148,178,219,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,10,22,.35);min-width:0;padding:2px}
+  .slot.filled{border-style:solid}
+  .slot.f-bronze{border-color:#8A5A33;background:rgba(208,138,82,.13)}
+  .slot.f-silver{border-color:#8FA5BC;background:rgba(195,210,228,.10)}
+  .slot.f-gold{border-color:var(--gold);background:rgba(240,185,62,.12)}
+  .slot .s-pwr{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:16px;line-height:1}
+  .slot .s-nm{font-size:8.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:2px}
+  .slot .s-empty{font-size:9px;color:var(--muted2);font-weight:700;letter-spacing:.08em}
+  .p-total{margin-top:8px;font-size:12px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+  .p-total b{color:var(--text);font-family:"Barlow Condensed",sans-serif;font-size:15px}
+
+  /* ---------- auction ---------- */
+  .auc-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .auc-meta .prog{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.1em;font-size:13px;color:var(--muted);text-transform:uppercase}
+  .progbar{height:6px;background:var(--panel3);border-radius:3px;overflow:hidden;margin-bottom:14px;border:1px solid var(--line)}
+  .progbar i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .3s}
+  .auc-grid{display:grid;gap:14px}
+  @media(min-width:900px){.auc-grid{grid-template-columns:300px 1fr;align-items:start}}
+  .big-card{max-width:300px;margin:0 auto;width:100%}
+  .big-card .dcard .mono{font-size:92px}
+  .big-card .dcard .cname b{font-size:24px}
+  .big-card .dcard .cname span{font-size:13px}
+  .now-bidding{margin-top:2px}
+  .now-bidding h2{font-size:42px;font-weight:800}
+  .now-bidding .sub{color:var(--muted);font-weight:600;margin-top:2px}
+  .hb-box{margin-top:14px;background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .hb-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .hb-label{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.16em;font-size:11.5px;color:var(--muted);text-transform:uppercase}
+  .hb-num{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:56px;line-height:.95}
+  .hb-num small{font-size:17px;color:var(--muted);letter-spacing:.1em;margin-left:4px}
+  .hb-lead{text-align:right}
+  .hb-lead .who{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;line-height:1.1}
+  .timer-wrap{margin-top:12px}
+  .timer-row{display:flex;justify-content:space-between;align-items:baseline}
+  .timer-num{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px}
+  .timer-num.low{color:var(--red)}
+  .timer-bar{height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-top:4px}
+  .timer-bar i{display:block;height:100%;background:var(--gold);width:100%}
+  .timer-bar i.low{background:var(--red)}
+  .bid-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+  .bid-table th{font-family:"Barlow Condensed",sans-serif;letter-spacing:.12em;font-size:11.5px;color:var(--muted2);text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .bid-table td{padding:8px;border-bottom:1px solid var(--line);font-weight:600}
+  .bid-table td.num,.bid-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .bid-table tr.lead td{background:rgba(240,185,62,.10);color:#FFE9A8}
+  .bid-table tr.me td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  .secret{color:var(--muted2);letter-spacing:.2em}
+
+  /* bidding controls */
+  .turn-banner{display:flex;align-items:center;gap:10px;background:var(--gold-soft);border:1px solid rgba(240,185,62,.45);border-radius:12px;padding:10px 13px;margin-bottom:12px}
+  .turn-banner .avatar{width:38px;height:38px;flex-basis:38px}
+  .turn-banner b{font-size:16.5px}
+  .turn-banner span{display:block;color:var(--muted);font-size:13px;font-weight:600}
+  .bid-ctrl{display:flex;align-items:stretch;gap:6px;margin-top:6px}
+  .bid-ctrl .adj{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .adj button{border:1px solid var(--line-strong);background:var(--panel2);color:var(--text);border-radius:9px;font-weight:800;font-size:15px;min-height:48px}
+  .adj button:active{background:var(--panel3)}
+  .bid-val{flex:0 0 96px;background:#050D1D;border:1px solid var(--gold);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .bid-val b{font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1}
+  .bid-val span{font-size:9.5px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+  .bid-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:10px}
+  .coin-info{display:flex;justify-content:space-between;gap:8px;margin-top:12px;background:var(--panel3);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:14px;font-weight:600;color:var(--muted)}
+  .coin-info b{color:var(--text);font-family:"Barlow Condensed",sans-serif;font-size:17px}
+  .coin-info .warn{color:var(--red)}
+
+  /* ---------- handoff ---------- */
+  .handoff{text-align:center;padding:38px 20px 30px}
+  .handoff .avatar{width:74px;height:74px;font-size:32px;border-radius:16px;margin:0 auto 14px}
+  .handoff h2{font-size:34px}
+  .handoff p{color:var(--muted);line-height:1.55;max-width:40ch;margin:10px auto 22px;font-size:15.5px}
+  .eye-ic{width:52px;height:52px;margin:0 auto 8px;color:var(--muted2)}
+
+  /* ---------- reveal ---------- */
+  .reveal-head{text-align:center;padding:8px 0 4px}
+  .reveal-head h2{font-size:36px}
+  .winner-strip{display:flex;gap:12px;align-items:center;background:var(--gold-soft);border:1px solid rgba(240,185,62,.5);border-radius:12px;padding:12px 14px;margin-top:14px}
+  .winner-strip .big-card-mini{width:64px;flex:0 0 64px}
+  .sold-for{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:800;color:var(--gold);line-height:1}
+
+  /* ---------- result ---------- */
+  .champ{text-align:center;padding:26px 18px 20px;position:relative;overflow:hidden}
+  .champ::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(240,185,62,.05) 0 12px,transparent 12px 26px);pointer-events:none}
+  .crown{width:54px;height:54px;color:var(--gold);margin:0 auto 4px}
+  .champ h2{font-size:46px;color:#FFE9A8}
+  .champ .tp{font-family:"Barlow Condensed",sans-serif;font-size:21px;color:var(--muted);letter-spacing:.06em}
+  .champ .tp b{color:var(--gold);font-size:27px}
+  .rank-row{display:flex;gap:12px;align-items:flex-start}
+  .rank-num{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;color:var(--muted2);flex:0 0 30px;text-align:center;padding-top:2px}
+  .rank-row.first .rank-num{color:var(--gold)}
+  .team-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+  @media(max-width:480px){.team-cards{grid-template-columns:repeat(2,1fr)}}
+  .stack-btns{display:grid;gap:8px;margin-top:16px}
+  .foot-note{text-align:center;color:var(--muted2);font-size:12.5px;margin-top:18px;line-height:1.5}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .row-btns .btn{flex:1}
+  .hidden{display:none !important}
+  .dcard.best{box-shadow:0 0 0 2px var(--gold),0 10px 26px rgba(240,185,62,.28)}
+  .best-badge{position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:3;background:var(--gold);color:#221A02;
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:11px;letter-spacing:.08em;padding:4px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .big-card .best-badge{bottom:64px;font-size:13px}
+  .bot-tag{display:inline-block;background:#274B7A;color:#BFE0FF;font-size:9.5px;font-weight:800;letter-spacing:.1em;
+    padding:2px 6px;border-radius:5px;vertical-align:middle;margin-left:5px}
+  .bot-think{display:flex;align-items:center;gap:10px;background:var(--panel3);border:1px dashed var(--line-strong);border-radius:12px;padding:14px;margin-top:14px}
+  .bot-think .pulse{width:12px;height:12px;border-radius:50%;background:var(--gold);flex:0 0 12px;animation:pulse 0.9s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  @media(prefers-reduced-motion:reduce){.bot-think .pulse{animation:none}}
+  .min-bid-note{margin-top:8px;font-size:13.5px;font-weight:700;color:#FFE9A8}
+  .name-row .bot-note{flex:1;color:var(--muted);font-weight:600;font-size:14.5px;background:var(--panel3);border:1px dashed var(--line-strong);border-radius:10px;padding:12px;min-height:48px;display:flex;align-items:center}
+  .dcard.selectable{cursor:pointer}
+  .dcard.selected{box-shadow:0 0 0 3px var(--gold),0 14px 30px rgba(240,185,62,.35);transform:translateY(-2px)}
+  .pick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:700px){.pick-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:900px){.pick-grid{grid-template-columns:repeat(4,1fr)}}
+  .pick-summary{display:grid;gap:8px;margin-top:12px}
+  .pick-row{display:flex;gap:10px;align-items:center;background:var(--panel3);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .pick-row.contested{border-color:rgba(240,185,62,.6);background:rgba(240,185,62,.08)}
+  .pick-row.free{border-color:rgba(62,207,110,.35)}
+  .pick-row .pr-card{font-weight:800}
+  .pick-row .pr-status{margin-left:auto;text-align:right;font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.06em;font-size:14px;white-space:nowrap}
+  .round-steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+  .round-step{flex:1;min-width:70px;text-align:center;padding:8px 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel3);font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.08em;font-size:12.5px;color:var(--muted)}
+  .round-step.on{background:var(--gold);color:#221A02;border-color:var(--gold)}
+  .round-step.done{background:rgba(62,207,110,.15);color:#8FE3A8;border-color:rgba(62,207,110,.35)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">PLAYER <span>DRAFT</span></div>
+    <div class="phase-chip" id="phaseChip">Hotseat • 1 HP<b id="phaseText">Setup</b></div>
+  </div>
+  <div class="gold-rule"></div>
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="panel setup-hero">
+      <div class="kicker">Game Bid • Gantian 1 HP</div>
+      <h1>Rebutan Kartu,<br><em>Total Power</em> Menang</h1>
+      <p>Sekarang draft-nya <b style="color:var(--text)">pick dulu, baru bid kalau tabrakan</b>. Tiap ronde, semua pemain <b style="color:var(--text)">pilih 1 kartu secara rahasia</b> dari tier yang lagi jalan — mulai dari <b style="color:var(--bronze)">Bronze</b>, lanjut <b style="color:var(--silver)">Silver</b>, terakhir <b style="color:var(--gold)">Gold</b> (2 ronde, buat 2 slot terakhir — rebutan kartu terkuat paling seru di akhir). Tiap ronde cuma boleh pilih 1 kartu. Kalau pilihanmu <b style="color:var(--text)">beda dari lawan, kartu itu langsung jadi milikmu — gratis, tanpa bid</b>. Kalau ada lawan yang <b style="color:var(--gold)">pilih kartu yang sama</b>, kartu itu baru dilelang: bid terbuka, wajib di atas bid tertinggi, timer 15 detik reset tiap ada bid baru. <b style="color:var(--text)">Yang kalah bid nggak langsung kosong</b> — dia wajib pick lagi kartu lain di tier yang sama sampai dapet kartu buat ronde itu. Power tiap kartu <b style="color:var(--gold)">disembunyikan total</b> — nggak ada angka kekuatan yang tampil di kartu, dan posisi kartu selalu diacak, jadi kamu pick dan bid murni berdasarkan tebakanmu sendiri siapa yang paling kuat. Angkanya cuma disimpan game secara internal buat nentuin juara: total power 4 slot paling gede yang menang, dan totalnya baru dibuka di layar hasil akhir.</p>
+      <div class="rules">
+        <div class="rule"><b>2–3</b><span>Pemain / Bot</span></div>
+        <div class="rule"><b>200</b><span>Coin / orang</span></div>
+        <div class="rule"><b>4</b><span>Slot / orang</span></div>
+        <div class="rule"><b id="rulePool">14</b><span>Kartu di pool</span></div>
+      </div>
+    </div>
+
+    <div class="field-label">Mode Main</div>
+    <div class="seg" id="modeSeg">
+      <button type="button" data-mode="hotseat" class="on">Lawan Teman • 1 HP</button>
+      <button type="button" data-mode="bot">Vs Bot</button>
+    </div>
+
+    <div id="countWrap">
+      <div class="field-label">Jumlah Pemain</div>
+      <div class="seg" id="countSeg">
+        <button type="button" data-n="2" class="on">2 Pemain</button>
+        <button type="button" data-n="3">3 Pemain</button>
+      </div>
+    </div>
+
+    <div id="botWrap" class="hidden">
+      <div class="field-label">Jumlah Bot Lawan</div>
+      <div class="seg" id="botSeg">
+        <button type="button" data-bots="1" class="on">1 Bot</button>
+        <button type="button" data-bots="2">2 Bot</button>
+      </div>
+    </div>
+
+    <div class="field-label">Nama Pemain</div>
+    <div id="nameInputs"></div>
+
+    <div class="field-label">Tema Game Ini</div>
+    <div class="theme-box">
+      <div style="flex:1;min-width:0">
+        <div class="t-name" id="themeName">—</div>
+        <div class="t-sub" id="themeSub">—</div>
+      </div>
+      <button type="button" class="icon-btn" id="btnReroll" aria-label="Acak tema lagi" title="Acak tema lagi">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+    <div class="tier-legend" id="tierLegend"></div>
+
+    <div class="stack-btns">
+      <button type="button" class="btn btn-gold btn-block" id="btnStart">Mulai Draft</button>
+      <button type="button" class="btn btn-block" id="btnPeekPool">Intip Player Pool Dulu</button>
+    </div>
+    <p class="foot-note">Cara main baru: tiap ronde semua pemain pick 1 kartu diam-diam (layar serah-terima HP jaga pilihan tetap rahasia). Pilihan unik langsung dapet gratis. Pilihan yang sama direbutkan lewat bid terbuka — bid wajib di atas bid tertinggi, timer 15 detik reset tiap ada bid baru. Kalah bid? Pick lagi kartu lain di tier yang sama, terus sampai semua dapet kartu ronde itu, baru naik tier. Mode Vs Bot: bot ikut pick diam-diam dan bid otomatis kalau tabrakan.</p>
+  </section>
+
+  <!-- ============ POOL ============ -->
+  <section class="screen" id="screen-pool">
+    <div class="kicker" id="poolKicker">Player Pool</div>
+    <h2 style="font-size:32px" id="poolTitle">Semua Kartu</h2>
+    <p class="muted" style="margin:6px 0 0;font-size:14.5px" id="poolDesc"></p>
+    <div class="pool-tabs" id="poolTabs"></div>
+    <div id="poolBody"></div>
+    <div class="stack-btns">
+      <button type="button" class="btn btn-gold btn-block" id="btnPoolBack">Kembali</button>
+    </div>
+  </section>
+
+  <!-- ============ HANDOFF ============ -->
+  <section class="screen" id="screen-handoff">
+    <div class="panel handoff">
+      <svg class="eye-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <div class="kicker">Serahkan HP</div>
+      <div id="handoffAvatar"></div>
+      <h2 id="handoffTitle">Giliran Kamu</h2>
+      <p id="handoffText"></p>
+      <button type="button" class="btn btn-gold btn-block" id="btnHandoffGo">Saya Siap, Tampilkan</button>
+    </div>
+  </section>
+
+  <!-- ============ PICK ============ -->
+  <section class="screen" id="screen-pick">
+    <div id="pickPlayers"></div>
+    <div class="round-steps" id="pickSteps"></div>
+    <div class="kicker" id="pickKicker">Fase Pick • Bronze</div>
+    <h2 style="font-size:32px" id="pickTitle">Pilih 1 Kartu</h2>
+    <p class="muted" style="margin:6px 0 0;font-size:14.5px;line-height:1.5" id="pickDesc"></p>
+    <div class="turn-banner" id="pickBanner" style="margin-top:12px"></div>
+    <div class="pick-grid" id="pickGrid" style="margin-top:6px"></div>
+    <div class="stack-btns">
+      <div class="min-bid-note" id="pickSelectedInfo">Belum ada kartu dipilih — tap 1 kartu di atas.</div>
+      <button type="button" class="btn btn-gold btn-block" id="btnConfirmPick" disabled>Kunci Pilihan Saya</button>
+    </div>
+  </section>
+
+  <!-- ============ PICK RESULT ============ -->
+  <section class="screen" id="screen-pick-result">
+    <div class="reveal-head">
+      <div class="kicker" id="pickResultKicker">Hasil Pick</div>
+      <h2 id="pickResultTitle">Siapa Pilih Apa?</h2>
+      <p class="muted" style="font-size:14.5px;font-weight:600;margin-top:4px" id="pickResultSub"></p>
+    </div>
+    <div class="pick-summary" id="pickSummary"></div>
+    <div id="pickResultPlayers" style="margin-top:14px"></div>
+    <div class="stack-btns">
+      <button type="button" class="btn btn-gold btn-block" id="btnPickResultNext">Lanjut</button>
+    </div>
+  </section>
+
+  <!-- ============ AUCTION ============ -->
+  <section class="screen" id="screen-auction">
+    <div id="playersStrip"></div>
+
+    <div class="auc-meta">
+      <div class="prog" id="aucProg">Lelang #1</div>
+      <button type="button" class="btn btn-ghost" id="btnViewPool" style="min-height:40px;padding:6px 12px;font-size:13.5px">Lihat Pool</button>
+    </div>
+    <div class="progbar"><i id="progFill" style="width:0%"></i></div>
+
+    <div class="auc-grid">
+      <div class="big-card" id="aucCard"></div>
+      <div>
+        <div class="now-bidding">
+          <div class="kicker">Now Bidding</div>
+          <h2 id="aucName">—</h2>
+          <div class="sub" id="aucSub">—</div>
+        </div>
+
+        <div class="hb-box">
+          <div class="hb-top">
+            <div>
+              <div class="hb-label">Highest Bid</div>
+              <div class="hb-num"><span id="hbNum">–</span><small>COIN</small></div>
+            </div>
+            <div class="hb-lead">
+              <div class="hb-label" style="color:var(--gold)">Leading</div>
+              <div class="who" id="hbLead">Belum ada bid</div>
+            </div>
+          </div>
+          <div class="timer-wrap">
+            <div class="timer-row">
+              <span class="hb-label">Timer Lelang</span>
+              <span class="timer-num" id="timerNum">15.0s</span>
+            </div>
+            <div class="timer-bar"><i id="timerFill"></i></div>
+            <div class="muted" style="font-size:12.5px;font-weight:600;margin-top:6px">Reset ke 15 detik tiap ada bid baru. Lelang berakhir kalau 15 detik tanpa bid baru.</div>
+          </div>
+          <table class="bid-table">
+            <thead><tr><th>Pemain</th><th class="num">Bid</th><th class="num">Coin</th></tr></thead>
+            <tbody id="bidTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="bot-think hidden" id="botThink"><span class="pulse"></span><div><b id="botThinkName">Bot sedang mikir…</b><div class="muted" style="font-size:13px;font-weight:600">Bot lagi nimbang bid buat kartu ini. Tunggu sebentar ya.</div></div></div>
+
+        <div id="bidPanel" style="margin-top:14px">
+          <div class="turn-banner" id="turnBanner"></div>
+          <div class="min-bid-note" id="minBidNote"></div>
+          <div class="bid-ctrl">
+            <div class="adj">
+              <button type="button" data-adj="-10">−10</button>
+              <button type="button" data-adj="-5">−5</button>
+              <button type="button" data-adj="-1">−1</button>
+            </div>
+            <div class="bid-val"><b id="bidVal">1</b><span>BID KAMU</span></div>
+            <div class="adj">
+              <button type="button" data-adj="1">+1</button>
+              <button type="button" data-adj="5">+5</button>
+              <button type="button" data-adj="10">+10</button>
+            </div>
+          </div>
+          <div class="bid-actions">
+            <button type="button" class="btn" id="btnPass">Pass</button>
+            <button type="button" class="btn btn-gold" id="btnLock">Kunci Bid</button>
+          </div>
+          <div class="coin-info" id="coinInfo"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVEAL ============ -->
+  <section class="screen" id="screen-reveal">
+    <div class="reveal-head">
+      <div class="kicker">Hasil Lelang</div>
+      <h2 id="revealTitle">—</h2>
+    </div>
+    <div class="winner-strip" id="revealStrip"></div>
+    <div class="panel" style="margin-top:12px;padding:6px 14px">
+      <table class="bid-table" style="margin-top:4px">
+        <thead><tr><th>Pemain</th><th class="num">Bid</th><th class="num">Coin Sisa</th></tr></thead>
+        <tbody id="revealTableBody"></tbody>
+      </table>
+    </div>
+    <div id="revealPlayers" style="margin-top:14px"></div>
+    <div class="stack-btns">
+      <button type="button" class="btn btn-gold btn-block" id="btnNextCard">Lanjut ke Kartu Berikutnya</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="screen-result">
+    <div class="panel champ">
+      <svg class="crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.2-9.2L14.5 13 12 5.8 9.5 13 4.2 8.8 3 18Z"/><rect x="3" y="19" width="18" height="2" rx="1"/></svg>
+      <div class="kicker">Juara Draft</div>
+      <h2 id="champName">—</h2>
+      <div class="tp">Total Power <b id="champPower">0</b></div>
+    </div>
+    <div id="rankList" style="display:grid;gap:10px;margin-top:12px"></div>
+    <div class="stack-btns">
+      <button type="button" class="btn btn-gold btn-block" id="btnRematch">Main Lagi — Tema Acak Baru</button>
+      <button type="button" class="btn btn-block" id="btnToSetup">Ganti Pemain / Setup</button>
+    </div>
+    <p class="foot-note">Seri total power? Yang menang adalah yang sisa coin-nya paling banyak. Seri bid di satu kartu? Yang kunci bid duluan yang menang.</p>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+var THEMES = [
+  { id:"bola", name:"Pemain Bola", sub:"Dari pemain underrated sampai GOAT. Power = rating ala game bola.",
+    items:[
+      {n:"Loris Karius",s:"Kiper • Jerman",p:62,t:"bronze"},
+      {n:"Eric Bailly",s:"Bek • Pantai Gading",p:65,t:"bronze"},
+      {n:"Donny van de Beek",s:"Gelandang • Belanda",p:66,t:"bronze"},
+      {n:"Antony",s:"Winger • Brasil",p:68,t:"bronze"},
+      {n:"Mykhailo Mudryk",s:"Winger • Ukraina",p:69,t:"bronze"},
+      {n:"André Onana",s:"Kiper • Kamerun",p:70,t:"bronze"},
+      {n:"Timo Werner",s:"Striker • Jerman",p:70,t:"bronze"},
+      {n:"Harry Maguire",s:"Bek Tengah • Inggris",p:71,t:"bronze"},
+      {n:"Darwin Núñez",s:"Striker • Uruguay",p:72,t:"bronze"},
+      {n:"Raheem Sterling",s:"Winger • Inggris",p:72,t:"bronze"},
+      {n:"Richarlison",s:"Striker • Brasil",p:73,t:"bronze"},
+      {n:"Mason Mount",s:"Gelandang • Inggris",p:73,t:"bronze"},
+      {n:"Christian Pulisic",s:"Winger • Amerika Serikat",p:73,t:"bronze"},
+      {n:"Jack Grealish",s:"Winger • Inggris",p:74,t:"bronze"},
+      {n:"Kai Havertz",s:"Striker • Jerman",p:74,t:"bronze"},
+      {n:"João Félix",s:"Striker • Portugal",p:74,t:"bronze"},
+      {n:"Son Heung-min",s:"Winger • Korea Selatan",p:84,t:"silver"},
+      {n:"Declan Rice",s:"Gelandang • Inggris",p:85,t:"silver"},
+      {n:"Bruno Fernandes",s:"Playmaker • Portugal",p:85,t:"silver"},
+      {n:"Bukayo Saka",s:"Winger • Inggris",p:85,t:"silver"},
+      {n:"Bernardo Silva",s:"Gelandang • Portugal",p:86,t:"silver"},
+      {n:"Trent Alexander-Arnold",s:"Bek Kanan • Inggris",p:86,t:"silver"},
+      {n:"Phil Foden",s:"Winger • Inggris",p:86,t:"silver"},
+      {n:"Virgil van Dijk",s:"Bek Tengah • Belanda",p:87,t:"silver"},
+      {n:"Antoine Griezmann",s:"Striker • Prancis",p:87,t:"silver"},
+      {n:"Jamal Musiala",s:"Gelandang • Jerman",p:87,t:"silver"},
+      {n:"Martin Ødegaard",s:"Playmaker • Norwegia",p:87,t:"silver"},
+      {n:"Rodri",s:"Gelandang • Spanyol",p:88,t:"silver"},
+      {n:"Luka Modrić",s:"Gelandang • Kroasia",p:88,t:"silver"},
+      {n:"Lamine Yamal",s:"Winger • Spanyol",p:88,t:"silver"},
+      {n:"Jude Bellingham",s:"Gelandang • Inggris",p:89,t:"silver"},
+      {n:"Harry Kane",s:"Striker • Inggris",p:89,t:"silver"},
+      {n:"Kevin De Bruyne",s:"Playmaker • Belgia",p:90,t:"gold"},
+      {n:"Mohamed Salah",s:"Winger • Mesir",p:90,t:"gold"},
+      {n:"Toni Kroos",s:"Gelandang • Jerman",p:90,t:"gold"},
+      {n:"Neymar Jr",s:"Winger • Brasil",p:91,t:"gold"},
+      {n:"Zlatan Ibrahimović",s:"Striker • Swedia",p:91,t:"gold"},
+      {n:"Robert Lewandowski",s:"Striker • Polandia",p:92,t:"gold"},
+      {n:"Vinícius Júnior",s:"Winger • Brasil",p:92,t:"gold"},
+      {n:"Erling Haaland",s:"Striker • Norwegia",p:94,t:"gold"},
+      {n:"Zinedine Zidane",s:"Legenda • Prancis",p:94,t:"gold"},
+      {n:"Kylian Mbappé",s:"Striker • Prancis",p:95,t:"gold"},
+      {n:"Ronaldinho",s:"Legenda • Brasil",p:95,t:"gold"},
+      {n:"Cristiano Ronaldo",s:"Striker • Portugal",p:96,t:"gold"},
+      {n:"Ronaldo Nazário",s:"Legenda • Brasil",p:96,t:"gold"},
+      {n:"Lionel Messi",s:"GOAT • Argentina",p:97,t:"gold"},
+      {n:"Diego Maradona",s:"Legenda • Argentina",p:97,t:"gold"},
+      {n:"Pelé",s:"Legenda • Brasil",p:98,t:"gold"}
+    ]},
+  { id:"basket", name:"Pemain Basket", sub:"Bintang NBA dari role player sampai MVP. Power = rating ala game basket.",
+    items:[
+      {n:"Bronny James",s:"Guard • Lakers",p:62,t:"bronze"},
+      {n:"Markelle Fultz",s:"Guard • Magic",p:64,t:"bronze"},
+      {n:"Cam Reddish",s:"Forward • Lakers",p:65,t:"bronze"},
+      {n:"Ben Simmons",s:"Forward • Nets",p:68,t:"bronze"},
+      {n:"Andre Drummond",s:"Center • 76ers",p:68,t:"bronze"},
+      {n:"Scoot Henderson",s:"Guard • Trail Blazers",p:69,t:"bronze"},
+      {n:"Lonzo Ball",s:"Guard • Bulls",p:70,t:"bronze"},
+      {n:"Jordan Poole",s:"Guard • Wizards",p:71,t:"bronze"},
+      {n:"Jaden Ivey",s:"Guard • Pistons",p:71,t:"bronze"},
+      {n:"Kyle Kuzma",s:"Forward • Wizards",p:72,t:"bronze"},
+      {n:"Draymond Green",s:"Forward • Warriors",p:72,t:"bronze"},
+      {n:"Tobias Harris",s:"Forward • Pistons",p:72,t:"bronze"},
+      {n:"Klay Thompson",s:"Guard • Mavericks",p:73,t:"bronze"},
+      {n:"D'Angelo Russell",s:"Guard • Lakers",p:73,t:"bronze"},
+      {n:"Russell Westbrook",s:"Guard • Nuggets",p:74,t:"bronze"},
+      {n:"Zion Williamson",s:"Forward • Pelicans",p:74,t:"bronze"},
+      {n:"Trae Young",s:"Guard • Hawks",p:84,t:"silver"},
+      {n:"James Harden",s:"Guard • Clippers",p:84,t:"silver"},
+      {n:"Jaylen Brown",s:"Forward • Celtics",p:85,t:"silver"},
+      {n:"Ja Morant",s:"Guard • Grizzlies",p:85,t:"silver"},
+      {n:"Damian Lillard",s:"Guard • Bucks",p:86,t:"silver"},
+      {n:"Jimmy Butler",s:"Forward • Heat",p:86,t:"silver"},
+      {n:"Paul George",s:"Forward • 76ers",p:86,t:"silver"},
+      {n:"Kyrie Irving",s:"Guard • Mavericks",p:87,t:"silver"},
+      {n:"Devin Booker",s:"Guard • Suns",p:87,t:"silver"},
+      {n:"Anthony Davis",s:"Center • Lakers",p:88,t:"silver"},
+      {n:"Jayson Tatum",s:"Forward • Celtics",p:88,t:"silver"},
+      {n:"Kawhi Leonard",s:"Forward • Clippers",p:88,t:"silver"},
+      {n:"Anthony Edwards",s:"Guard • Timberwolves",p:88,t:"silver"},
+      {n:"Kevin Durant",s:"Forward • Suns",p:89,t:"silver"},
+      {n:"Joel Embiid",s:"Center • 76ers",p:89,t:"silver"},
+      {n:"Shai Gilgeous-Alexander",s:"Guard • Thunder",p:89,t:"silver"},
+      {n:"Luka Dončić",s:"Guard • Mavericks",p:92,t:"gold"},
+      {n:"Kevin Garnett",s:"Legenda • Forward",p:92,t:"gold"},
+      {n:"Dirk Nowitzki",s:"Legenda • Forward",p:92,t:"gold"},
+      {n:"Stephen Curry",s:"Guard • Warriors",p:93,t:"gold"},
+      {n:"Tim Duncan",s:"Legenda • Forward",p:93,t:"gold"},
+      {n:"Giannis Antetokounmpo",s:"Forward • Bucks",p:94,t:"gold"},
+      {n:"Magic Johnson",s:"Legenda • Guard",p:94,t:"gold"},
+      {n:"Larry Bird",s:"Legenda • Forward",p:94,t:"gold"},
+      {n:"LeBron James",s:"Forward • Lakers",p:95,t:"gold"},
+      {n:"Shaquille O'Neal",s:"Legenda • Center",p:95,t:"gold"},
+      {n:"Bill Russell",s:"Legenda • Center",p:95,t:"gold"},
+      {n:"Kobe Bryant",s:"Legenda • Guard",p:96,t:"gold"},
+      {n:"Kareem Abdul-Jabbar",s:"Legenda • Center",p:96,t:"gold"},
+      {n:"Nikola Jokić",s:"Center • Nuggets",p:97,t:"gold"},
+      {n:"Wilt Chamberlain",s:"Legenda • Center",p:97,t:"gold"},
+      {n:"Michael Jordan",s:"GOAT • Guard",p:99,t:"gold"}
+    ]},
+  { id:"anime", name:"Karakter Anime", sub:"Dari yang paling cupu sampai yang overpower. Power = kekuatan tempur.",
+    items:[
+      {n:"Minoru Mineta",s:"My Hero Academia",p:55,t:"bronze"},
+      {n:"Yamcha",s:"Dragon Ball",p:58,t:"bronze"},
+      {n:"Armin Arlert",s:"Attack on Titan",p:60,t:"bronze"},
+      {n:"Konohamaru",s:"Naruto",p:61,t:"bronze"},
+      {n:"Usopp",s:"One Piece",p:62,t:"bronze"},
+      {n:"Kiba Inuzuka",s:"Naruto",p:63,t:"bronze"},
+      {n:"Krillin",s:"Dragon Ball",p:64,t:"bronze"},
+      {n:"Ochako Uraraka",s:"My Hero Academia",p:65,t:"bronze"},
+      {n:"Kazuma Kuwabara",s:"Yu Yu Hakusho",p:66,t:"bronze"},
+      {n:"Hinata Hyuga",s:"Naruto",p:66,t:"bronze"},
+      {n:"Tenya Iida",s:"My Hero Academia",p:67,t:"bronze"},
+      {n:"Sakura Haruno",s:"Naruto",p:68,t:"bronze"},
+      {n:"Nobara Kugisaki",s:"Jujutsu Kaisen",p:69,t:"bronze"},
+      {n:"Zenitsu Agatsuma",s:"Demon Slayer",p:71,t:"bronze"},
+      {n:"Inosuke Hashibira",s:"Demon Slayer",p:72,t:"bronze"},
+      {n:"Rock Lee",s:"Naruto",p:73,t:"bronze"},
+      {n:"Tanjiro Kamado",s:"Demon Slayer",p:80,t:"silver"},
+      {n:"Shoto Todoroki",s:"My Hero Academia",p:80,t:"silver"},
+      {n:"Edward Elric",s:"Fullmetal Alchemist",p:81,t:"silver"},
+      {n:"Katsuki Bakugo",s:"My Hero Academia",p:81,t:"silver"},
+      {n:"Gon Freecss",s:"Hunter x Hunter",p:82,t:"silver"},
+      {n:"Roy Mustang",s:"Fullmetal Alchemist",p:82,t:"silver"},
+      {n:"Erza Scarlet",s:"Fairy Tail",p:83,t:"silver"},
+      {n:"Mikasa Ackerman",s:"Attack on Titan",p:83,t:"silver"},
+      {n:"Levi Ackerman",s:"Attack on Titan",p:84,t:"silver"},
+      {n:"Killua Zoldyck",s:"Hunter x Hunter",p:84,t:"silver"},
+      {n:"Roronoa Zoro",s:"One Piece",p:85,t:"silver"},
+      {n:"Hisoka Morow",s:"Hunter x Hunter",p:85,t:"silver"},
+      {n:"Sasuke Uchiha",s:"Naruto",p:86,t:"silver"},
+      {n:"Eren Yeager",s:"Attack on Titan",p:86,t:"silver"},
+      {n:"Kakashi Hatake",s:"Naruto",p:87,t:"silver"},
+      {n:"Itachi Uchiha",s:"Naruto",p:89,t:"silver"},
+      {n:"All Might",s:"My Hero Academia",p:91,t:"gold"},
+      {n:"Naruto Uzumaki",s:"Naruto",p:92,t:"gold"},
+      {n:"Freeza",s:"Dragon Ball",p:92,t:"gold"},
+      {n:"Ichigo Kurosaki",s:"Bleach",p:93,t:"gold"},
+      {n:"Son Gohan",s:"Dragon Ball",p:93,t:"gold"},
+      {n:"Meruem",s:"Hunter x Hunter",p:93,t:"gold"},
+      {n:"Monkey D. Luffy",s:"One Piece",p:94,t:"gold"},
+      {n:"Vegeta",s:"Dragon Ball",p:94,t:"gold"},
+      {n:"Sosuke Aizen",s:"Bleach",p:94,t:"gold"},
+      {n:"Madara Uchiha",s:"Naruto",p:95,t:"gold"},
+      {n:"Kaguya Otsutsuki",s:"Naruto",p:95,t:"gold"},
+      {n:"Gojo Satoru",s:"Jujutsu Kaisen",p:96,t:"gold"},
+      {n:"Rimuru Tempest",s:"Tensura",p:96,t:"gold"},
+      {n:"Anos Voldigoad",s:"Maou Gakuin",p:97,t:"gold"},
+      {n:"Son Goku",s:"Dragon Ball",p:98,t:"gold"},
+      {n:"Saitama",s:"One Punch Man",p:99,t:"gold"}
+    ]},
+  { id:"makanan", name:"Makanan Terenak", sub:"Dari jajanan pinggir jalan sampai hidangan legendaris. Power = skor rasa.",
+    items:[
+      {n:"Kerupuk Udang",s:"Pelengkap • Indonesia",p:60,t:"bronze"},
+      {n:"Cireng",s:"Gorengan • Bandung",p:61,t:"bronze"},
+      {n:"Cilok",s:"Jajanan • Bandung",p:62,t:"bronze"},
+      {n:"Es Teh Manis",s:"Minuman • Indonesia",p:62,t:"bronze"},
+      {n:"Bakwan Sayur",s:"Gorengan • Indonesia",p:63,t:"bronze"},
+      {n:"Tahu Isi",s:"Gorengan • Indonesia",p:64,t:"bronze"},
+      {n:"Pisang Goreng",s:"Gorengan • Indonesia",p:64,t:"bronze"},
+      {n:"Klepon",s:"Jajanan Pasar • Jawa",p:66,t:"bronze"},
+      {n:"Risoles Mayo",s:"Snack • Indonesia",p:67,t:"bronze"},
+      {n:"Batagor",s:"Jajanan • Bandung",p:68,t:"bronze"},
+      {n:"Siomay",s:"Kukus • Bandung",p:69,t:"bronze"},
+      {n:"Pempek",s:"Ikan • Palembang",p:70,t:"bronze"},
+      {n:"Bubur Ayam",s:"Sarapan • Jakarta",p:70,t:"bronze"},
+      {n:"Martabak Manis",s:"Manis • Indonesia",p:71,t:"bronze"},
+      {n:"Nasi Uduk",s:"Nasi • Betawi",p:72,t:"bronze"},
+      {n:"Indomie Goreng",s:"Mie Instan • Indonesia",p:73,t:"bronze"},
+      {n:"Gado-Gado",s:"Sayur • Betawi",p:78,t:"silver"},
+      {n:"Papeda Ikan Kuah",s:"Sagu • Papua",p:78,t:"silver"},
+      {n:"Soto Ayam",s:"Kuah • Lamongan",p:79,t:"silver"},
+      {n:"Gudeg",s:"Nangka • Yogyakarta",p:79,t:"silver"},
+      {n:"Bakso Sapi",s:"Kuah • Malang",p:80,t:"silver"},
+      {n:"Nasi Liwet",s:"Nasi • Solo",p:80,t:"silver"},
+      {n:"Tongseng Kambing",s:"Kuah • Solo",p:80,t:"silver"},
+      {n:"Mie Ayam",s:"Mie • Jakarta",p:81,t:"silver"},
+      {n:"Coto Makassar",s:"Kuah • Makassar",p:81,t:"silver"},
+      {n:"Bebek Goreng",s:"Goreng • Surabaya",p:81,t:"silver"},
+      {n:"Rawon",s:"Kuah Hitam • Jawa Timur",p:82,t:"silver"},
+      {n:"Ikan Bakar",s:"Bakar • Jimbaran",p:82,t:"silver"},
+      {n:"Nasi Goreng",s:"Nasi • Indonesia",p:83,t:"silver"},
+      {n:"Ayam Betutu",s:"Panggang • Bali",p:83,t:"silver"},
+      {n:"Sate Ayam",s:"Bakar • Madura",p:84,t:"silver"},
+      {n:"Sop Buntut",s:"Kuah • Jakarta",p:84,t:"silver"},
+      {n:"Pizza Italia Asli",s:"Oven Kayu • Italia",p:90,t:"gold"},
+      {n:"Smash Burger Premium",s:"Daging • Amerika",p:90,t:"gold"},
+      {n:"Foie Gras",s:"Premium • Prancis",p:90,t:"gold"},
+      {n:"Tiramisu Italia",s:"Dessert • Italia",p:90,t:"gold"},
+      {n:"Ramen Premium",s:"Mie Kuah • Jepang",p:91,t:"gold"},
+      {n:"Kambing Guling",s:"Panggang • Indonesia",p:91,t:"gold"},
+      {n:"Salmon Sashimi",s:"Segar • Jepang",p:91,t:"gold"},
+      {n:"Peking Duck",s:"Panggang • Tiongkok",p:92,t:"gold"},
+      {n:"Truffle Pasta",s:"Pasta • Italia",p:92,t:"gold"},
+      {n:"Kepiting Saus Padang",s:"Seafood • Indonesia",p:92,t:"gold"},
+      {n:"Sushi Omakase",s:"Premium • Jepang",p:93,t:"gold"},
+      {n:"Lobster Thermidor",s:"Seafood • Prancis",p:93,t:"gold"},
+      {n:"Nasi Padang Komplit",s:"Komplit • Padang",p:94,t:"gold"},
+      {n:"Steak Tomahawk",s:"Premium • Amerika",p:94,t:"gold"},
+      {n:"Wagyu A5 Steak",s:"Premium • Jepang",p:95,t:"gold"},
+      {n:"Rendang",s:"Legendaris • Minangkabau",p:97,t:"gold"}
+    ]},
+  { id:"hero", name:"Superhero", sub:"Dari sidekick sampai yang bisa ngancurin planet. Power = kekuatan super.",
+    items:[
+      {n:"Mantis",s:"Marvel • Guardians",p:60,t:"bronze"},
+      {n:"Robin",s:"DC • Sidekick Batman",p:63,t:"bronze"},
+      {n:"Kate Bishop",s:"Marvel • Hawkeye Baru",p:64,t:"bronze"},
+      {n:"Hawkeye",s:"Marvel • Avengers",p:65,t:"bronze"},
+      {n:"Okoye",s:"Marvel • Wakanda",p:67,t:"bronze"},
+      {n:"Shuri",s:"Marvel • Wakanda",p:68,t:"bronze"},
+      {n:"Star-Lord",s:"Marvel • Guardians",p:68,t:"bronze"},
+      {n:"Falcon",s:"Marvel • Avengers",p:69,t:"bronze"},
+      {n:"Nebula",s:"Marvel • Guardians",p:69,t:"bronze"},
+      {n:"Black Widow",s:"Marvel • Avengers",p:70,t:"bronze"},
+      {n:"Drax",s:"Marvel • Guardians",p:70,t:"bronze"},
+      {n:"Ant-Man",s:"Marvel • Avengers",p:71,t:"bronze"},
+      {n:"Winter Soldier",s:"Marvel • Avengers",p:71,t:"bronze"},
+      {n:"Groot",s:"Marvel • Guardians",p:72,t:"bronze"},
+      {n:"Daredevil",s:"Marvel • Hell's Kitchen",p:72,t:"bronze"},
+      {n:"Moon Knight",s:"Marvel • Mesir",p:73,t:"bronze"},
+      {n:"War Machine",s:"Marvel • Avengers",p:80,t:"silver"},
+      {n:"Cyborg",s:"DC • Justice League",p:81,t:"silver"},
+      {n:"Captain America",s:"Marvel • Avengers",p:82,t:"silver"},
+      {n:"Deadpool",s:"Marvel • Antihero",p:82,t:"silver"},
+      {n:"Wolverine",s:"Marvel • X-Men",p:83,t:"silver"},
+      {n:"Green Lantern",s:"DC • Justice League",p:83,t:"silver"},
+      {n:"Black Panther",s:"Marvel • Wakanda",p:84,t:"silver"},
+      {n:"Aquaman",s:"DC • Justice League",p:84,t:"silver"},
+      {n:"Vision",s:"Marvel • Avengers",p:84,t:"silver"},
+      {n:"Spider-Man",s:"Marvel • New York",p:85,t:"silver"},
+      {n:"Batman",s:"DC • Gotham",p:85,t:"silver"},
+      {n:"Storm",s:"Marvel • X-Men",p:85,t:"silver"},
+      {n:"The Flash",s:"DC • Justice League",p:86,t:"silver"},
+      {n:"Jean Grey",s:"Marvel • X-Men",p:86,t:"silver"},
+      {n:"Wonder Woman",s:"DC • Justice League",p:87,t:"silver"},
+      {n:"Scarlet Witch",s:"Marvel • Avengers",p:89,t:"silver"},
+      {n:"Iron Man",s:"Marvel • Avengers",p:90,t:"gold"},
+      {n:"Shazam",s:"DC • Justice League",p:90,t:"gold"},
+      {n:"Martian Manhunter",s:"DC • Justice League",p:90,t:"gold"},
+      {n:"Professor X",s:"Marvel • X-Men",p:90,t:"gold"},
+      {n:"Doctor Strange",s:"Marvel • Sorcerer Supreme",p:91,t:"gold"},
+      {n:"Blue Marvel",s:"Marvel • Avengers",p:91,t:"gold"},
+      {n:"Captain Marvel",s:"Marvel • Avengers",p:92,t:"gold"},
+      {n:"Hulk",s:"Marvel • Avengers",p:93,t:"gold"},
+      {n:"Odin",s:"Marvel • Asgard",p:93,t:"gold"},
+      {n:"Thor",s:"Marvel • Dewa Petir",p:94,t:"gold"},
+      {n:"Sentry",s:"Marvel • Avengers",p:94,t:"gold"},
+      {n:"Doomsday",s:"DC • Villain",p:94,t:"gold"},
+      {n:"Thanos",s:"Marvel • Villain",p:95,t:"gold"},
+      {n:"Darkseid",s:"DC • Villain",p:95,t:"gold"},
+      {n:"Superman",s:"DC • Justice League",p:96,t:"gold"},
+      {n:"Franklin Richards",s:"Marvel • Fantastic Four",p:98,t:"gold"}
+    ]},
+  { id:"kartun", name:"Karakter Kartun", sub:"Dari yang paling kocak sampai yang paling ikonik. Power = level legendaris.",
+    items:[
+      {n:"Gary the Snail",s:"SpongeBob SquarePants",p:58,t:"bronze"},
+      {n:"Pluto",s:"Disney",p:60,t:"bronze"},
+      {n:"Patrick Star",s:"SpongeBob SquarePants",p:61,t:"bronze"},
+      {n:"Porky Pig",s:"Looney Tunes",p:62,t:"bronze"},
+      {n:"Daisy Duck",s:"Disney",p:63,t:"bronze"},
+      {n:"Squidward",s:"SpongeBob SquarePants",p:64,t:"bronze"},
+      {n:"Sylvester",s:"Looney Tunes",p:64,t:"bronze"},
+      {n:"Chip & Dale",s:"Disney",p:65,t:"bronze"},
+      {n:"Goofy",s:"Disney",p:66,t:"bronze"},
+      {n:"Tweety",s:"Looney Tunes",p:67,t:"bronze"},
+      {n:"Donald Duck",s:"Disney",p:68,t:"bronze"},
+      {n:"Daffy Duck",s:"Looney Tunes",p:69,t:"bronze"},
+      {n:"Mr. Krabs",s:"SpongeBob SquarePants",p:70,t:"bronze"},
+      {n:"Jerry Mouse",s:"Tom & Jerry",p:71,t:"bronze"},
+      {n:"Sandy Cheeks",s:"SpongeBob SquarePants",p:71,t:"bronze"},
+      {n:"SpongeBob",s:"SpongeBob SquarePants",p:72,t:"bronze"},
+      {n:"Rigby",s:"Regular Show",p:75,t:"silver"},
+      {n:"Darwin Watterson",s:"The Amazing World of Gumball",p:75,t:"silver"},
+      {n:"Mabel Pines",s:"Gravity Falls",p:75,t:"silver"},
+      {n:"Gumball Watterson",s:"The Amazing World of Gumball",p:76,t:"silver"},
+      {n:"Dipper Pines",s:"Gravity Falls",p:76,t:"silver"},
+      {n:"Mordecai",s:"Regular Show",p:77,t:"silver"},
+      {n:"Tom Cat",s:"Tom & Jerry",p:78,t:"silver"},
+      {n:"Beast Boy",s:"Teen Titans",p:78,t:"silver"},
+      {n:"Jake the Dog",s:"Adventure Time",p:79,t:"silver"},
+      {n:"Finn the Human",s:"Adventure Time",p:80,t:"silver"},
+      {n:"Robin (Teen Titans)",s:"Teen Titans",p:80,t:"silver"},
+      {n:"Steven Universe",s:"Steven Universe",p:81,t:"silver"},
+      {n:"Bugs Bunny",s:"Looney Tunes",p:82,t:"silver"},
+      {n:"Star Butterfly",s:"Star vs. the Forces of Evil",p:82,t:"silver"},
+      {n:"Ben Tennyson",s:"Ben 10",p:84,t:"silver"},
+      {n:"Raven",s:"Teen Titans",p:84,t:"silver"},
+      {n:"Scooby-Doo",s:"Scooby-Doo",p:86,t:"gold"},
+      {n:"Bender",s:"Futurama",p:87,t:"gold"},
+      {n:"Phineas Flynn",s:"Phineas and Ferb",p:87,t:"gold"},
+      {n:"Shrek",s:"Shrek • Si Ogre",p:88,t:"gold"},
+      {n:"He-Man",s:"Masters of the Universe",p:88,t:"gold"},
+      {n:"Lion-O",s:"ThunderCats",p:88,t:"gold"},
+      {n:"Zuko",s:"Avatar: The Last Airbender",p:88,t:"gold"},
+      {n:"Perry the Platypus",s:"Phineas and Ferb",p:88,t:"gold"},
+      {n:"Mickey Mouse",s:"Disney",p:89,t:"gold"},
+      {n:"Korra",s:"The Legend of Korra",p:89,t:"gold"},
+      {n:"Toph Beifong",s:"Avatar: The Last Airbender",p:89,t:"gold"},
+      {n:"Popeye",s:"Popeye the Sailor",p:90,t:"gold"},
+      {n:"Optimus Prime",s:"Transformers",p:91,t:"gold"},
+      {n:"Avatar Aang",s:"Avatar: The Last Airbender",p:92,t:"gold"},
+      {n:"Rick Sanchez",s:"Rick and Morty",p:93,t:"gold"},
+      {n:"Doraemon",s:"Doraemon",p:95,t:"gold"}
+    ]}
+];
+
+
+/* ================= STATE ================= */
+var START_COINS = 200, SLOTS = 4, AUCTION_SECONDS = 15;
+var G = null; // game state
+var setupCount = 2;
+var setupMode = "hotseat"; // hotseat | bot
+var setupBots = 1;
+var BOT_NAMES = ["Bot Riko","Bot Salsa","Bot Damar","Bot Nadia"];
+var setupThemeIdx = Math.floor(Math.random()*THEMES.length);
+var poolFilter = "all";
+var poolReturn = "setup"; // setup | auction
+var previewPool = null;
+var timerId = null, timerLeft = 0;
+var botTimerId = null;
+var pickSelected = null; // pool index yang lagi dipilih di layar pick
+var handoffMode = "auction"; // auction | pick
+var PICK_ROUNDS = ["bronze","silver","gold","gold"]; // 4 ronde pick = 4 slot: Bronze, Silver, Gold x2 — tiap ronde cuma pick 1 kartu
+
+function totalPlayersSetup(){ return setupMode==="bot" ? 1+setupBots : setupCount }
+function poolSizes(n){
+  // pool dipangkas mengikuti jumlah pemain: cukup buat ngisi semua slot + sedikit cadangan kalau ada kartu hangus
+  return { bronze: n+2, silver: n+2, gold: n*2+2 };
+}
+function poolTotal(n){ var s=poolSizes(n); return s.bronze+s.silver+s.gold }
+function buildPool(theme, n){
+  var sizes = poolSizes(n);
+  var pool = [];
+  ["bronze","silver","gold"].forEach(function(t){
+    var items = theme.items.filter(function(x){return x.t===t}).slice();
+    items.sort(function(a,b){return b.p-a.p});
+    var best = items[0]; // kartu terbaik di tier ini selalu masuk pool
+    var rest = shuffle(items.slice(1));
+    var picked = [best].concat(rest.slice(0, Math.max(0, sizes[t]-1)));
+    shuffle(picked);
+    picked.forEach(function(x){ pool.push({n:x.n,s:x.s,p:x.p,t:x.t,takenBy:null,best:(x===best)}); });
+  });
+  return pool;
+}
+
+function $(id){return document.getElementById(id)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function initials(name){
+  var parts = name.replace(/[()]/g,"").split(/\s+/).filter(Boolean);
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+function tierLabel(t){return t==="gold"?"GOLD":(t==="silver"?"SILVER":"BRONZE")}
+function totalPower(pl){return pl.slots.reduce(function(s,c){return s+c.p},0)}
+function show(id){
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function setPhase(t){$("phaseText").textContent=t}
+
+/* ================= CARDS ================= */
+function cardHTML(c, opts){
+  opts = opts||{};
+  var taken = "";
+  if(c.takenBy!==null && c.takenBy!==undefined){
+    if(c.takenBy==="dead") taken = '<div class="taken-tag dead"><span>Hangus</span></div>';
+    else taken = '<div class="taken-tag"><span>Taken by '+escapeHTML(G.players[c.takenBy].name)+'</span></div>';
+  }
+  // Power kartu TIDAK ditampilkan di mana pun selama game — c.p hanya dipakai internal buat nentuin juara.
+  // Label BEST juga tidak ditampilkan: pemain harus nebak sendiri kartu mana yang terkuat di tier-nya.
+  return '<div class="dcard tier-'+c.t+(c.takenBy!=null?' taken':'')+'">'
+    + '<div class="art"><span class="tier-tag">'+tierLabel(c.t)+'</span>'
+    + '<span class="mono">'+initials(c.n)+'</span></div>'
+    + taken
+    + '<div class="cname"><b>'+escapeHTML(c.n)+'</b><span>'+escapeHTML(c.s)+'</span></div></div>';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+
+/* ================= PLAYERS STRIP ================= */
+function playersHTML(activeIdx){
+  var html = '<div class="players n'+G.players.length+'">';
+  G.players.forEach(function(pl,i){
+    var slots="";
+    for(var k=0;k<SLOTS;k++){
+      var c = pl.slots[k];
+      if(c) slots += '<div class="slot filled f-'+c.t+'"><span class="s-pwr">'+initials(c.n)+'</span><span class="s-nm">'+escapeHTML(c.n)+'</span></div>';
+      else slots += '<div class="slot"><span class="s-empty">SLOT '+(k+1)+'</span></div>';
+    }
+    html += '<div class="pcard'+(i===activeIdx?' turn':'')+'">'
+      + '<div class="p-head"><span class="avatar av-'+i+'">'+initials(pl.name)+'</span>'
+      + '<span class="p-name">'+escapeHTML(pl.name)+(pl.isBot?'<span class="bot-tag">BOT</span>':'')+'</span>'
+      + '<span class="p-coin"><span class="coin-ic"></span>'+pl.coins+'</span></div>'
+      + '<div class="slots">'+slots+'</div>'
+      + '<div class="p-total"><span>Slot Terisi</span><b>'+pl.slots.length+'/'+SLOTS+'</b></div></div>';
+  });
+  return html + '</div>';
+}
+
+/* ================= SETUP ================= */
+function renderSetupTheme(){
+  var t = THEMES[setupThemeIdx];
+  $("themeName").textContent = t.name;
+  $("themeSub").textContent = t.sub;
+}
+function renderTierLegend(){
+  var n = totalPlayersSetup(); var s = poolSizes(n);
+  $("rulePool").textContent = poolTotal(n);
+  $("tierLegend").innerHTML =
+      '<span class="tier-pill"><span class="dot dot-b"></span>Bronze • '+s.bronze+' kartu • ronde 1</span>'
+    + '<span class="tier-pill"><span class="dot dot-s"></span>Silver • '+s.silver+' kartu • ronde 2</span>'
+    + '<span class="tier-pill"><span class="dot dot-g"></span>Gold • '+s.gold+' kartu • ronde 3–4 • kelas teratas</span>';
+}
+function renderNameInputs(){
+  var box = $("nameInputs"); box.innerHTML="";
+  var humanCount = setupMode==="bot" ? 1 : setupCount;
+  for(var i=0;i<humanCount;i++){
+    var row=document.createElement("div"); row.className="name-row";
+    row.innerHTML = '<span class="avatar av-'+i+'">P'+(i+1)+'</span>';
+    var inp=document.createElement("input");
+    inp.className="txt-in"; inp.type="text"; inp.maxLength=16;
+    inp.placeholder="Nama pemain "+(i+1);
+    inp.value = ["Pemain 1","Pemain 2","Pemain 3"][i];
+    inp.id="nameIn"+i;
+    row.appendChild(inp); box.appendChild(row);
+  }
+  if(setupMode==="bot"){
+    for(var b=0;b<setupBots;b++){
+      var brow=document.createElement("div"); brow.className="name-row";
+      brow.innerHTML = '<span class="avatar av-'+(1+b)+'">B</span><div class="bot-note">'+escapeHTML(BOT_NAMES[b])+' — lawan bot, bid otomatis<span class="bot-tag">BOT</span></div>';
+      box.appendChild(brow);
+    }
+  }
+  renderTierLegend();
+}
+$("modeSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  setupMode = b.getAttribute("data-mode");
+  $("modeSeg").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});
+  $("countWrap").classList.toggle("hidden", setupMode==="bot");
+  $("botWrap").classList.toggle("hidden", setupMode!=="bot");
+  previewPool=null;
+  renderNameInputs();
+});
+$("botSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  setupBots = parseInt(b.getAttribute("data-bots"),10);
+  $("botSeg").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});
+  previewPool=null;
+  renderNameInputs();
+});
+$("countSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  setupCount = parseInt(b.getAttribute("data-n"),10);
+  var btns=$("countSeg").querySelectorAll("button");
+  btns.forEach(function(x){x.classList.toggle("on",x===b)});
+  previewPool=null;
+  renderNameInputs();
+});
+$("btnReroll").addEventListener("click",function(){
+  var next; do{ next=Math.floor(Math.random()*THEMES.length) }while(next===setupThemeIdx && THEMES.length>1);
+  setupThemeIdx=next; previewPool=null; renderSetupTheme();
+});
+$("btnPeekPool").addEventListener("click",function(){
+  poolReturn="setup"; poolFilter="all"; renderPoolPreview(); show("screen-pool"); setPhase("Player Pool");
+});
+function startGame(){
+  var theme = THEMES[setupThemeIdx];
+  var players=[];
+  if(setupMode==="bot"){
+    var v = $("nameIn0").value.trim();
+    players.push({name: v||"Pemain 1", coins:START_COINS, slots:[], isBot:false});
+    for(var b=0;b<setupBots;b++) players.push({name:BOT_NAMES[b], coins:START_COINS, slots:[], isBot:true});
+  } else {
+    for(var i=0;i<setupCount;i++){
+      var vv = $("nameIn"+i).value.trim();
+      players.push({name: vv||("Pemain "+(i+1)), coins:START_COINS, slots:[], isBot:false});
+    }
+  }
+  var pool = buildPool(theme, players.length);
+  G = { theme:theme, players:players, pool:pool, cardIdx:0, bids:[], bidderOrder:[], turnPos:0, bidValue:1, auctionNo:0, mode:setupMode,
+    rounds:PICK_ROUNDS.slice(), roundIdx:0, pending:[], picks:{}, pickQueue:[], pickPos:0, contestQueue:[], contestIdx:0, inContest:false, isRepick:false, lastPickFree:[], lastPickContested:[] };
+  $("phaseChip").childNodes[0].textContent = setupMode==="bot" ? "Vs Bot " : "Hotseat • 1 HP";
+  startPickRound(false);
+}
+$("btnStart").addEventListener("click",startGame);
+
+/* ================= POOL SCREEN ================= */
+function poolCounts(pool){
+  return { all:pool.length,
+    bronze:pool.filter(function(c){return c.t==="bronze"}).length,
+    silver:pool.filter(function(c){return c.t==="silver"}).length,
+    gold:pool.filter(function(c){return c.t==="gold"}).length };
+}
+function renderPool(pool, title, desc){
+  $("poolTitle").textContent = title;
+  $("poolDesc").textContent = desc;
+  $("poolKicker").textContent = "Player Pool • "+(G?G.theme.name:THEMES[setupThemeIdx].name);
+  var cnt = poolCounts(pool);
+  var tabs=[["all","ALL"],["gold","GOLD"],["silver","SILVER"],["bronze","BRONZE"]];
+  $("poolTabs").innerHTML = tabs.map(function(tb){
+    return '<button type="button" data-f="'+tb[0]+'" class="'+(poolFilter===tb[0]?'on':'')+'">'+tb[1]+'<span class="cnt">'+cnt[tb[0]]+'</span></button>';
+  }).join("");
+  var body="";
+  var tiers = poolFilter==="all" ? ["bronze","silver","gold"] : [poolFilter];
+  // reference order in tabs is gold/silver/bronze but sections read bronze first (draft order)
+  tiers.forEach(function(t){
+    var cards = pool.filter(function(c){return c.t===t});
+    if(!cards.length) return;
+    body += '<div class="pool-sec"><span class="dot dot-'+(t==="bronze"?"b":t==="silver"?"s":"g")+'"></span>'+tierLabel(t)+' Pool <small>'+cards.length+' kartu</small></div>';
+    // Urutan tampil diacak tiap renderPool dipanggil — pakai salinan (slice) biar
+    // urutan & data internal pool (power/tier) tidak berubah sama sekali.
+    var displayCards = shuffle(cards.slice());
+    body += '<div class="pool-grid">'+displayCards.map(function(c){return cardHTML(c)}).join("")+'</div>';
+  });
+  $("poolBody").innerHTML = body || '<p class="muted">Tidak ada kartu.</p>';
+}
+function renderPoolPreview(){
+  var theme = THEMES[setupThemeIdx];
+  var n = totalPlayersSetup();
+  if(!previewPool) previewPool = buildPool(theme, n);
+  var s = poolSizes(n);
+  renderPool(previewPool, theme.name+" — Player Pool", poolTotal(n)+" kartu buat "+n+" pemain: "+s.bronze+" Bronze, "+s.silver+" Silver, "+s.gold+" Gold — dipangkas dari pool lengkap biar pas sama jumlah pemain. Power tiap kartu disembunyikan dan posisi kartu diacak — tebak sendiri mana yang terkuat di tiap tier. Alur pick: Bronze dulu, lalu Silver, terakhir Gold (2 ronde) — tiap ronde tiap pemain pick 1 kartu, bid cuma terjadi kalau ada yang pick kartu yang sama.");
+}
+$("poolTabs").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  poolFilter=b.getAttribute("data-f");
+  if(poolReturn==="setup") renderPoolPreview();
+  else renderPool(G.pool, G.theme.name+" — Player Pool", poolStatusText());
+});
+function poolStatusText(){
+  var taken = G.pool.filter(function(c){return c.takenBy!==null}).length;
+  var cnt = poolCounts(G.pool);
+  return "Pool isi "+G.pool.length+" kartu ("+cnt.bronze+" Bronze • "+cnt.silver+" Silver • "+cnt.gold+" Gold, dipangkas buat "+G.players.length+" pemain) • "+taken+" kartu sudah keluar dari pool. Power tiap kartu disembunyikan selama game dan posisi kartu diacak — nilai sendiri mana yang terkuat.";
+}
+$("btnPoolBack").addEventListener("click",function(){
+  if(poolReturn==="auction" && G){ show("screen-auction"); setPhase("Bidding Phase"); startAuctionClock(); }
+  else { show("screen-setup"); setPhase("Setup"); }
+});
+$("btnViewPool").addEventListener("click",function(){
+  pauseAuctionClock(); poolReturn="auction"; poolFilter="all";
+  renderPool(G.pool, G.theme.name+" — Player Pool", poolStatusText());
+  show("screen-pool"); setPhase("Player Pool");
+});
+
+/* ================= PICK FLOW ================= */
+function roundTier(){ return G.rounds[G.roundIdx] }
+function roundStepsHTML(){
+  var html="";
+  G.rounds.forEach(function(t,i){
+    var cls = i<G.roundIdx ? "done" : (i===G.roundIdx ? "on" : "");
+    html += '<span class="round-step '+cls+'">R'+(i+1)+' • '+tierLabel(t)+'</span>';
+  });
+  return html;
+}
+function availableForTier(t){
+  var out=[];
+  G.pool.forEach(function(c,i){ if(c.t===t && c.takenBy===null) out.push(i); });
+  return out;
+}
+function startPickRound(isRepick){
+  stopTimer(); stopBotTimer();
+  if(G.roundIdx>=G.rounds.length){ showResult(); return; }
+  if(!isRepick){
+    G.pending = G.players.map(function(_,i){return i});
+    G.isRepick = false;
+  }
+  if(availableForTier(roundTier()).length===0){ G.pending=[]; nextPickRound(); return; }
+  startPickSubphase();
+}
+function startPickSubphase(){
+  if(availableForTier(roundTier()).length===0){ G.pending=[]; nextPickRound(); return; }
+  G.picks = {};
+  G.pickQueue = G.pending.slice();
+  G.pickPos = 0;
+  nextPickTurn();
+}
+function botPickFor(pl, tier){
+  var avail = availableForTier(tier);
+  if(!avail.length) return null;
+  var sorted = avail.slice().sort(function(a,b){return G.pool[b].p-G.pool[a].p});
+  var r = Math.random();
+  var chosen;
+  if(r<0.5 || sorted.length===1) chosen = sorted[0];
+  else if(r<0.8) chosen = sorted[Math.min(sorted.length-1, 1+Math.floor(Math.random()*Math.min(2,sorted.length-1)))];
+  else chosen = avail[Math.floor(Math.random()*avail.length)];
+  return chosen;
+}
+function nextPickTurn(){
+  if(G.pickPos>=G.pickQueue.length){ resolvePicks(); return; }
+  var idx = G.pickQueue[G.pickPos];
+  var pl = G.players[idx];
+  if(pl.isBot){
+    G.picks[idx] = botPickFor(pl, roundTier());
+    G.pickPos++;
+    nextPickTurn();
+    return;
+  }
+  if(G.mode==="bot"){
+    renderPick();
+    show("screen-pick"); setPhase(G.isRepick ? "Pick Ulang" : "Fase Pick");
+    return;
+  }
+  handoffMode = "pick";
+  pauseAuctionClock();
+  $("handoffAvatar").innerHTML = '<span class="avatar av-'+idx+'" style="margin:0 auto">'+initials(pl.name)+'</span>';
+  $("handoffTitle").textContent = "Giliran Pick "+pl.name;
+  var tier = roundTier();
+  $("handoffText").innerHTML = "HP sekarang buat <b style='color:var(--text)'>"+escapeHTML(pl.name)+"</b>. "+(G.isRepick ? "Kamu kalah bid tadi, jadi kamu <b style='color:var(--text)'>pick lagi kartu "+tierLabel(tier)+" lain</b> yang masih tersedia. " : "")+"Pilih <b style='color:var(--text)'>1 kartu "+tierLabel(tier)+"</b> buat ronde ini (Ronde "+(G.roundIdx+1)+" dari 4). Pilihanmu <b style='color:var(--text)'>rahasia</b> — lawan nggak tahu kamu pilih apa sampai semua selesai pick. Kalau pilihanmu beda dari lawan, kartu langsung jadi milikmu gratis. Kalau ada yang pilih kartu yang sama, kartu itu baru direbutkan lewat bid.";
+  show("screen-handoff"); setPhase("Serahkan HP — Pick");
+}
+function renderPick(){
+  var idx = G.pickQueue[G.pickPos];
+  var pl = G.players[idx];
+  var tier = roundTier();
+  pickSelected = null;
+  $("pickPlayers").innerHTML = playersHTML(idx);
+  $("pickSteps").innerHTML = roundStepsHTML();
+  $("pickKicker").textContent = (G.isRepick ? "Pick Ulang • Kalah Bid • " : "Fase Pick • ")+tierLabel(tier)+" • Ronde "+(G.roundIdx+1)+" dari 4";
+  $("pickTitle").textContent = G.isRepick ? "Pick Lagi Kartu "+tierLabel(tier) : "Pilih 1 Kartu "+tierLabel(tier);
+  $("pickDesc").textContent = G.isRepick
+    ? "Kamu kalah bid buat kartu rebutan tadi — slot ronde ini belum keisi. Wajib pilih kartu "+tierLabel(tier)+" lain yang masih tersedia di bawah. Kalau cuma kamu yang pick kartu itu, langsung dapet gratis. Kalau tabrakan lagi sama lawan yang juga lagi pick ulang, bid lagi."
+    : "Tap 1 kartu "+tierLabel(tier)+" aja buat ronde ini. Pilihan semua pemain dikumpulin dulu secara rahasia: yang unik langsung dapet gratis, yang sama persis baru dilelang. Nggak bisa pilih lebih dari 1 kartu di ronde ini.";
+  $("pickBanner").innerHTML = '<span class="avatar av-'+idx+'">'+initials(pl.name)+'</span><div><b>'+escapeHTML(pl.name)+', pilih kartumu</b><span>Coin kamu '+pl.coins+' • Slot terisi '+pl.slots.length+'/'+SLOTS+' • Ini pick buat slot ke-'+(pl.slots.length+1)+'</span></div>';
+  var avail = availableForTier(tier);
+  // Posisi kartu diacak — urutan tampil TIDAK menunjukkan kekuatan, jadi pemain pick murni dari tebakan sendiri.
+  var shuffledAvail = shuffle(avail.slice());
+  $("pickGrid").innerHTML = shuffledAvail.map(function(pi){
+    var c = G.pool[pi];
+    // render kartu tanpa taken overlay (semua di sini masih tersedia), tambahkan penanda selectable lewat wrapper
+    return '<div data-pick="'+pi+'" role="button" tabindex="0" aria-label="Pilih '+escapeHTML(c.n)+'">'+cardHTML({n:c.n,s:c.s,p:c.p,t:c.t,takenBy:null,best:c.best})+'</div>';
+  }).join("");
+  // tandai elemen grid sebagai selectable
+  var kids = $("pickGrid").children;
+  for(var k=0;k<kids.length;k++){ var dc = kids[k].querySelector(".dcard"); if(dc) dc.classList.add("selectable"); }
+  $("pickSelectedInfo").textContent = "Belum ada kartu dipilih — tap 1 kartu di atas.";
+  $("btnConfirmPick").disabled = true;
+}
+$("pickGrid").addEventListener("click",function(e){
+  var el = e.target.closest("[data-pick]"); if(!el) return;
+  pickSelected = parseInt(el.getAttribute("data-pick"),10);
+  var kids = $("pickGrid").children;
+  for(var k=0;k<kids.length;k++){
+    var dc = kids[k].querySelector(".dcard"); if(!dc) continue;
+    dc.classList.toggle("selected", parseInt(kids[k].getAttribute("data-pick"),10)===pickSelected);
+  }
+  var c = G.pool[pickSelected];
+  $("pickSelectedInfo").textContent = "Pilihanmu: "+c.n+" • "+tierLabel(c.t)+" — power kartu ini rahasia, kunci kalau sudah yakin.";
+  $("btnConfirmPick").disabled = false;
+});
+$("btnConfirmPick").addEventListener("click",function(){
+  if(pickSelected===null) return;
+  var idx = G.pickQueue[G.pickPos];
+  G.picks[idx] = pickSelected;
+  pickSelected = null;
+  G.pickPos++;
+  nextPickTurn();
+});
+function resolvePicks(){
+  var groups = {}; // poolIdx -> [playerIdx]
+  Object.keys(G.picks).forEach(function(k){
+    var pi = G.picks[k]; if(pi===null || pi===undefined) return;
+    if(!groups[pi]) groups[pi]=[];
+    groups[pi].push(parseInt(k,10));
+  });
+  var free=[], contested=[];
+  Object.keys(groups).forEach(function(piStr){
+    var pi = parseInt(piStr,10);
+    if(groups[pi].length===1) free.push({cardIdx:pi, players:groups[pi]});
+    else contested.push({cardIdx:pi, players:groups[pi]});
+  });
+  // kartu unik: langsung gratis ke pemiliknya
+  free.forEach(function(f){
+    var pi = f.players[0]; var c = G.pool[f.cardIdx];
+    G.players[pi].slots.push(c); c.takenBy = pi;
+    G.pending = G.pending.filter(function(x){return x!==pi});
+  });
+  G.lastPickFree = free;
+  G.lastPickContested = contested;
+  G.contestQueue = contested.map(function(ct){return {cardIdx:ct.cardIdx, contenders:ct.players.slice()}});
+  G.contestIdx = 0;
+  renderPickResult();
+  show("screen-pick-result"); setPhase("Hasil Pick");
+}
+function renderPickResult(){
+  var tier = roundTier();
+  $("pickResultKicker").textContent = (G.isRepick?"Hasil Pick Ulang • ":"Hasil Pick • ")+tierLabel(tier)+" • Ronde "+(G.roundIdx+1);
+  $("pickResultTitle").textContent = "Siapa Pilih Apa?";
+  var hasContest = G.lastPickContested.length>0;
+  $("pickResultSub").textContent = hasContest
+    ? "Ada kartu yang dipilih lebih dari 1 orang — kartu itu akan dilelang. Yang kalah bid wajib pick lagi kartu "+tierLabel(tier)+" lain."
+    : (G.pending.length===0 ? "Semua pilihan beda-beda — semua langsung dapet kartunya, gratis. Nggak ada bid ronde ini." : "Pilihan unik sudah dibagikan. Sisanya lanjut pick lagi.");
+  var html="";
+  // tampilkan semua pick ronde ini, urut pemain
+  var rows = Object.keys(G.picks).map(function(k){return parseInt(k,10)}).sort(function(a,b){return a-b});
+  rows.forEach(function(pi){
+    var cardIdx = G.picks[pi]; if(cardIdx===null||cardIdx===undefined) return;
+    var c = G.pool[cardIdx];
+    var isContested = G.lastPickContested.some(function(ct){return ct.cardIdx===cardIdx});
+    var status = isContested ? '<span style="color:var(--gold)">⚔ REBUTAN — BID</span>' : '<span style="color:#8FE3A8">✓ LANGSUNG DAPET • GRATIS</span>';
+    html += '<div class="pick-row '+(isContested?'contested':'free')+'"><span class="avatar av-'+pi+'" style="width:36px;height:36px;flex-basis:36px;font-size:14px">'+initials(G.players[pi].name)+'</span><div style="min-width:0"><div class="pr-card">'+escapeHTML(G.players[pi].name)+(G.players[pi].isBot?'<span class="bot-tag">BOT</span>':'')+'</div><div class="muted" style="font-size:13px;font-weight:600">'+escapeHTML(c.n)+' • '+tierLabel(c.t)+' • Power rahasia</div></div><div class="pr-status">'+status+'</div></div>';
+  });
+  // bot / pemain yang pick-nya tidak tercatat (pool habis) — jaga-jaga
+  $("pickSummary").innerHTML = html || '<p class="muted">Tidak ada pick.</p>';
+  $("pickResultPlayers").innerHTML = playersHTML(-1);
+  var btn = $("btnPickResultNext");
+  if(hasContest) btn.textContent = "Mulai Bid — Rebut Kartu yang Sama";
+  else if(G.pending.length>0) btn.textContent = "Lanjut Pick Lagi — "+tierLabel(tier);
+  else btn.textContent = (G.roundIdx+1>=G.rounds.length) ? "Selesai — Lihat Hasil Akhir" : "Lanjut Ronde Berikutnya — "+tierLabel(G.rounds[G.roundIdx+1]);
+}
+$("btnPickResultNext").addEventListener("click",function(){
+  if(G.contestQueue && G.contestQueue.length>0){ startNextContest(); return; }
+  if(G.pending.length>0){ G.isRepick = true; startPickSubphase(); return; }
+  nextPickRound();
+});
+function nextPickRound(){
+  G.roundIdx++;
+  G.isRepick = false;
+  G.contestQueue = []; G.contestIdx = 0; G.inContest = false;
+  if(G.roundIdx>=G.rounds.length){ showResult(); return; }
+  startPickRound(false);
+}
+function startNextContest(){
+  if(G.contestIdx>=G.contestQueue.length){
+    G.inContest = false;
+    // semua rebutan selesai: yang masih pending = kalah bid -> wajib pick lagi tier yang sama
+    if(G.pending.length>0){
+      if(availableForTier(roundTier()).length===0){ G.pending=[]; nextPickRound(); return; }
+      G.isRepick = true;
+      // tampilkan info singkat lewat layar pick result repick? langsung masuk pick ulang per pemain (handoff akan jelaskan)
+      startPickSubphase();
+      return;
+    }
+    nextPickRound();
+    return;
+  }
+  var contest = G.contestQueue[G.contestIdx];
+  G.inContest = true;
+  G.cardIdx = contest.cardIdx;
+  G.auctionNo = (G.auctionNo||0)+1;
+  G.bids = G.players.map(function(){return null});
+  G.out = G.players.map(function(){return false});
+  G.bidderOrder = contest.contenders.slice();
+  G.turnPos = 0;
+  timerLeft = AUCTION_SECONDS*10;
+  startTurn();
+}
+
+/* ================= AUCTION FLOW ================= */
+function currentCard(){ return G.pool[G.cardIdx] }
+function phaseCap(t){ return t==="bronze" ? 2 : (t==="silver" ? 3 : SLOTS) }
+function phaseOpen(t){
+  var cap = phaseCap(t);
+  return G.players.some(function(p){ return p.slots.length < cap });
+}
+function findNextCardIdx(){
+  for(var i=G.cardIdx;i<G.pool.length;i++){
+    var c=G.pool[i];
+    if(c.takenBy!==null) continue;
+    if(phaseOpen(c.t)) return i;
+  }
+  return -1;
+}
+function eligibleBidders(){
+  var cap = phaseCap(currentCard().t);
+  var order=[];
+  for(var k=0;k<G.players.length;k++){
+    var i=(((G.auctionNo||1)-1)+k)%G.players.length;
+    if(G.players[i].slots.length<cap) order.push(i);
+  }
+  return order;
+}
+function nextCard(){
+  stopTimer(); stopBotTimer();
+  var idx = findNextCardIdx();
+  if(idx<0){ showResult(); return; }
+  G.cardIdx = idx;
+  G.auctionNo = (G.auctionNo||0)+1;
+  G.bids = G.players.map(function(){return null}); // bid terakhir tiap pemain; null = belum pernah bid di kartu ini
+  G.out = G.players.map(function(){return false}); // true = sudah Pass, keluar dari lelang kartu ini
+  G.bidderOrder = eligibleBidders();
+  G.turnPos = 0;
+  timerLeft = AUCTION_SECONDS*10; // timer lelang 15 detik, reset tiap ada bid baru
+  startTurn();
+}
+function currentHighest(){
+  var hi=0, hiIdx=-1;
+  G.bidderOrder.forEach(function(i){
+    var b=G.bids[i];
+    if(b!==null && b!==undefined && b>hi){ hi=b; hiIdx=i }
+  });
+  return {bid:hi, idx:hiIdx};
+}
+function minBid(){
+  var hi=currentHighest().bid;
+  return hi>0 ? hi+1 : 1;
+}
+function startTurn(){
+  if(G.turnPos>=G.bidderOrder.length){ revealCard(); return; }
+  var idx = G.bidderOrder[G.turnPos];
+  var pl = G.players[idx];
+  if(pl.isBot){
+    // giliran bot: langsung ke layar lelang, timer lelang jalan, bot bid otomatis
+    renderAuction();
+    show("screen-auction"); setPhase("Bidding Phase");
+    startAuctionClock();
+    runBotTurn();
+    return;
+  }
+  if(G.mode==="bot"){
+    // mode vs bot cuma ada 1 manusia, tidak perlu layar serah-terima
+    renderAuction();
+    show("screen-auction"); setPhase("Bidding Phase");
+    startAuctionClock();
+    return;
+  }
+  // handoff screen: timer lelang berhenti dulu selama HP diserahkan, lanjut lagi pas layar bid tampil
+  handoffMode = "auction";
+  pauseAuctionClock();
+  $("handoffAvatar").innerHTML = '<span class="avatar av-'+idx+'" style="margin:0 auto">'+initials(pl.name)+'</span>';
+  $("handoffTitle").textContent = "Giliran "+pl.name;
+  var c = currentCard();
+  var hi = currentHighest();
+  var hiTxt = hi.idx>=0 ? " Bid tertinggi saat ini <b style='color:var(--text)'>"+hi.bid+" coin</b> dari "+escapeHTML(G.players[hi.idx].name)+" — bid kamu wajib di atas itu, atau Pass." : " Belum ada bid — bid bebas mulai dari 1 coin.";
+  $("handoffText").innerHTML = "HP sekarang buat <b style='color:var(--text)'>"+escapeHTML(pl.name)+"</b>. Kartu yang dilelang: <b style='color:var(--text)'>"+escapeHTML(c.n)+"</b> ("+tierLabel(c.t)+", power rahasia). Bid bersifat terbuka, semua angka kelihatan. Timer lelang <b style='color:var(--text)'>"+Math.ceil(timerLeft/10)+" detik</b> jalan pas layar bid tampil dan reset ke 15 detik tiap ada bid baru — kalau kamu kalah bid, kamu dapat giliran lagi buat balas."+hiTxt;
+  show("screen-handoff"); setPhase("Serahkan HP");
+}
+function botWillingness(pl, c){
+  var tierItems = G.theme.items.filter(function(x){return x.t===c.t});
+  var mn=Math.min.apply(null,tierItems.map(function(x){return x.p}));
+  var mx=Math.max.apply(null,tierItems.map(function(x){return x.p}));
+  var norm = mx>mn ? (c.p-mn)/(mx-mn) : 0.5;
+  var base = c.t==="bronze" ? 8+norm*24 : (c.t==="silver" ? 18+norm*34 : 30+norm*58);
+  if(c.best) base *= 1.25;
+  var slotsLeft = SLOTS - pl.slots.length;
+  var reserve = Math.max(0,(slotsLeft-1))*7; // sisakan coin buat slot berikutnya
+  var cap = Math.max(1, pl.coins - reserve);
+  var w = Math.round(base*(0.85+Math.random()*0.35));
+  return Math.max(1, Math.min(w, cap));
+}
+function runBotTurn(){
+  var idx = G.bidderOrder[G.turnPos];
+  var pl = G.players[idx];
+  $("botThinkName").textContent = pl.name+" sedang mikir…";
+  botTimerId = setTimeout(function(){
+    botTimerId=null;
+    var c = currentCard();
+    var hi = currentHighest().bid;
+    var w = botWillingness(pl, c);
+    var val;
+    if(pl.coins<=hi || w<=hi){ val = 0; }
+    else {
+      var inc = 1+Math.floor(Math.random()*6);
+      val = Math.min(w, hi+inc, pl.coins);
+      if(val<=hi) val = hi+1;
+    }
+    lockBid(val);
+  }, 1000+Math.random()*700);
+}
+function stopBotTimer(){ if(botTimerId){ clearTimeout(botTimerId); botTimerId=null } }
+$("btnHandoffGo").addEventListener("click",function(){
+  if(handoffMode==="pick"){
+    renderPick();
+    show("screen-pick"); setPhase(G.isRepick ? "Pick Ulang" : "Fase Pick");
+    return;
+  }
+  renderAuction();
+  show("screen-auction"); setPhase("Bidding Phase");
+  startAuctionClock();
+});
+function renderAuction(){
+  var c = currentCard();
+  var idx = G.bidderOrder[G.turnPos];
+  var pl = G.players[idx];
+  $("playersStrip").innerHTML = playersHTML(idx);
+  var filledSlots = G.players.reduce(function(s,p){return s+p.slots.length},0);
+  $("aucProg").textContent = "Bid Rebutan #"+G.auctionNo+" • Ronde "+(G.roundIdx+1)+" "+tierLabel(c.t)+" • Kartu dipilih "+(G.bidderOrder.length)+" orang • Slot terisi "+filledSlots+"/"+(G.players.length*SLOTS);
+  $("progFill").style.width = (filledSlots/(G.players.length*SLOTS)*100)+"%";
+  $("aucCard").innerHTML = cardHTML(c);
+  $("aucName").textContent = c.n;
+  $("aucSub").textContent = c.s+" • "+tierLabel(c.t)+" Pool • Power rahasia";
+  var mb = minBid();
+  G.bidValue = pl.coins>=mb ? mb : 0;
+  var isBotTurn = !!pl.isBot;
+  $("btnViewPool").disabled = isBotTurn;
+  $("botThink").classList.toggle("hidden", !isBotTurn);
+  $("bidPanel").classList.toggle("hidden", isBotTurn);
+  updateBidUI();
+  updateHighestBox();
+  renderTimer();
+  var hi = currentHighest();
+  $("minBidNote").textContent = isBotTurn ? "" : (hi.idx>=0
+    ? "Bid tertinggi saat ini: "+hi.bid+" coin ("+G.players[hi.idx].name+"). Bid kamu wajib minimal "+mb+" coin — atau Pass. Kalau kamu bid, timer reset ke 15 detik dan lawan dapat kesempatan balas."
+    : "Belum ada bid. Bid bebas mulai dari 1 coin. Begitu ada bid, timer reset ke 15 detik.");
+  $("turnBanner").innerHTML = '<span class="avatar av-'+idx+'">'+initials(pl.name)+'</span><div><b>'+escapeHTML(pl.name)+', giliran kamu bid</b><span>Kartu ini kamu dan lawan sama-sama pick, jadi direbutkan di sini. Semua bid terbuka. Atur bid pakai tombol + / −, lalu kunci. Pass = nyerah buat kartu ini — nanti kamu pick lagi kartu '+tierLabel(c.t)+' lain. Kalah bid juga sama: pick lagi kartu lain di tier yang sama.</span></div>';
+}
+function maxBid(){ var idx=G.bidderOrder[G.turnPos]; return G.players[idx].coins }
+function updateBidUI(){
+  var idx=G.bidderOrder[G.turnPos]; var pl=G.players[idx];
+  var mb = minBid();
+  var canBid = pl.coins>=mb;
+  if(!canBid) G.bidValue = 0;
+  $("bidVal").textContent = G.bidValue;
+  var remain = pl.coins - G.bidValue;
+  var slotsLeft = SLOTS - pl.slots.length;
+  var warn = "";
+  if(!canBid) warn = ' <span class="warn">Coin kamu tidak cukup buat bid di atas '+currentHighest().bid+' — kamu hanya bisa Pass di kartu ini.</span>';
+  else if(G.bidValue>0 && remain < (slotsLeft-1)) warn = ' <span class="warn">Coin sisa kurang buat slot berikutnya!</span>';
+  $("coinInfo").innerHTML = '<span>Coin kamu <b>'+pl.coins+'</b></span><span>Bid minimal <b>'+mb+'</b></span><span>Sisa kalau menang <b>'+remain+'</b></span><span>Slot tersisa <b>'+slotsLeft+'</b></span>'+(warn?'<span style="flex-basis:100%">'+warn+'</span>':"");
+  var adjBtns=document.querySelectorAll("[data-adj]");
+  adjBtns.forEach(function(b){
+    var d=parseInt(b.getAttribute("data-adj"),10);
+    var nv=G.bidValue+d;
+    b.disabled = (!canBid || nv<mb || nv>maxBid());
+  });
+  $("btnLock").disabled = !canBid;
+}
+document.querySelectorAll("[data-adj]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var d=parseInt(b.getAttribute("data-adj"),10);
+    var nv=G.bidValue+d;
+    var mb=minBid();
+    if(nv<mb) nv=mb; if(nv>maxBid()) nv=maxBid();
+    G.bidValue=nv; updateBidUI();
+  });
+});
+function lockedCount(){
+  return G.bidderOrder.filter(function(i){return G.bids[i]!==null}).length;
+}
+function updateHighestBox(){
+  // Bid terbuka: highest bid dan bid terakhir tiap pemain tampil apa adanya.
+  var hi = currentHighest();
+  $("hbNum").textContent = hi.idx>=0 ? hi.bid : "–";
+  $("hbLead").textContent = hi.idx>=0 ? G.players[hi.idx].name : "Belum ada bid";
+  var turnIdx = G.bidderOrder[G.turnPos];
+  var rows="";
+  G.players.forEach(function(pl,i){
+    var isBidder = G.bidderOrder.indexOf(i)>=0;
+    var bidCell, cls="";
+    if(!isBidder) bidCell = '<span class="muted">Tidak rebutan kartu ini</span>';
+    else if(G.out && G.out[i]) bidCell = G.bids[i]>0 ? '<b>'+G.bids[i]+'</b> <span class="muted">• Keluar</span>' : '<span class="muted">Pass • Keluar</span>';
+    else if(i===turnIdx) bidCell = G.bids[i]>0 ? '<b>'+G.bids[i]+'</b> <span style="color:var(--gold);font-weight:800">• Sedang bid…</span>' : '<span style="color:var(--gold);font-weight:800">Sedang bid…</span>';
+    else if(G.bids[i]===null) bidCell = '<span class="muted">Menunggu giliran</span>';
+    else bidCell = '<b>'+G.bids[i]+'</b>';
+    if(i===hi.idx) cls="lead";
+    else if(i===turnIdx) cls="me";
+    rows += '<tr class="'+cls+'"><td>'+escapeHTML(pl.name)+(pl.isBot?'<span class="bot-tag">BOT</span>':'')+'</td><td class="num">'+bidCell+'</td><td class="num">'+pl.coins+'</td></tr>';
+  });
+  $("bidTableBody").innerHTML = rows;
+}
+function nextTurnPos(){
+  // Cari pemain berikutnya yang masih ikut lelang dan bukan pemimpin saat ini.
+  // Pemimpin tidak perlu bid melawan dirinya sendiri; kalau tidak ada lagi yang bisa balas, lelang selesai.
+  var n=G.bidderOrder.length;
+  var leader=currentHighest().idx;
+  for(var k=1;k<=n;k++){
+    var pos=(G.turnPos+k)%n;
+    var i=G.bidderOrder[pos];
+    if(G.out[i]) continue;
+    if(i===leader) continue;
+    return pos;
+  }
+  return -1;
+}
+function lockBid(val){
+  pauseAuctionClock(); stopBotTimer();
+  var idx=G.bidderOrder[G.turnPos];
+  if(val>0){
+    G.bids[idx]=val;
+    timerLeft = AUCTION_SECONDS*10; // ada bid baru: timer lelang reset ke 15 detik
+  } else {
+    G.out[idx]=true; // Pass = keluar dari lelang kartu ini, timer tidak reset
+    if(G.bids[idx]===null) G.bids[idx]=0;
+  }
+  var np = nextTurnPos();
+  if(np<0){ revealCard(); return; }
+  G.turnPos = np;
+  startTurn();
+}
+$("btnLock").addEventListener("click",function(){ lockBid(G.bidValue) });
+$("btnPass").addEventListener("click",function(){ lockBid(0) });
+
+/* timer lelang: 15 detik, reset tiap ada bid baru, habis = lelang selesai */
+function startAuctionClock(){
+  if(timerId) return;
+  renderTimer();
+  timerId = setInterval(function(){
+    timerLeft--;
+    renderTimer();
+    if(timerLeft<=0){
+      // 15 detik tanpa bid baru: lelang langsung selesai, bid yang belum dikunci tidak dihitung
+      stopBotTimer();
+      revealCard();
+    }
+  },100);
+}
+function renderTimer(){
+  var s=Math.max(0,timerLeft/10);
+  $("timerNum").textContent = s.toFixed(1)+"s";
+  $("timerNum").classList.toggle("low", s<=5);
+  var f=$("timerFill");
+  f.style.width = Math.max(0,(timerLeft/(AUCTION_SECONDS*10)*100))+"%";
+  f.classList.toggle("low", s<=5);
+}
+function pauseAuctionClock(){ if(timerId){clearInterval(timerId); timerId=null} }
+function stopTimer(){ pauseAuctionClock() }
+
+/* ================= REVEAL ================= */
+function revealCard(){
+  stopTimer();
+  var c = currentCard();
+  // winner: highest bid > 0, tie -> earliest in bidderOrder
+  var winIdx=-1, winBid=0;
+  G.bidderOrder.forEach(function(i){
+    var b=G.bids[i]||0;
+    if(b>winBid){ winBid=b; winIdx=i }
+  });
+  if(winIdx>=0){
+    var pl=G.players[winIdx];
+    pl.coins -= winBid;
+    pl.slots.push(c);
+    c.takenBy = winIdx;
+    // pemenang rebutan selesai buat ronde ini; yang kalah tetap di pending buat pick lagi tier yang sama
+    if(G.inContest) G.pending = G.pending.filter(function(x){return x!==winIdx});
+  } else {
+    c.takenBy = "dead";
+    // tidak ada pemenang: semua yang rebutan tetap pending, wajib pick kartu lain di tier yang sama
+  }
+  G.lastReveal = {winIdx:winIdx, winBid:winBid};
+  renderReveal();
+  show("screen-reveal"); setPhase("Hasil Lelang");
+}
+function renderReveal(){
+  var c=currentCard(); var r=G.lastReveal;
+  $("revealTitle").textContent = c.n;
+  var strip="";
+  if(r.winIdx>=0){
+    var pl=G.players[r.winIdx];
+    strip = '<div class="big-card-mini">'+cardHTML({n:c.n,s:c.s,p:c.p,t:c.t,takenBy:null})+'</div>'
+      + '<div style="flex:1;min-width:0"><div class="kicker">Sold • Dimenangkan</div>'
+      + '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:26px;font-weight:800;line-height:1.05">'+escapeHTML(pl.name)+'</div>'
+      + '<div class="muted" style="font-size:13.5px;font-weight:600">'+escapeHTML(c.n)+' masuk slot '+(pl.slots.length)+' dari '+SLOTS+' • Power-nya tetap rahasia sampai hasil akhir</div></div>'
+      + '<div style="text-align:right"><div class="hb-label">Terjual</div><div class="sold-for">'+r.winBid+' <small style="font-size:13px;color:var(--muted)">COIN</small></div></div>';
+  } else {
+    strip = '<div style="flex:1"><div class="kicker" style="color:var(--muted)">Tidak Ada Pemenang</div>'
+      + '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:24px;font-weight:800">Semua Pass — Kartu Hangus</div>'
+      + '<div class="muted" style="font-size:13.5px;font-weight:600">Kartu ini keluar dari pool. Semua yang tadi rebutan kartu ini wajib pick lagi kartu lain di tier yang sama.</div></div>';
+  }
+  $("revealStrip").innerHTML = strip;
+  var rows="";
+  var sorted = G.players.map(function(pl,i){return i}).sort(function(a,b){return (G.bids[b]||0)-(G.bids[a]||0)});
+  sorted.forEach(function(i){
+    var pl=G.players[i]; var b=G.bids[i];
+    var bidTxt;
+    if(G.bidderOrder.indexOf(i)<0) bidTxt = '<span class="muted">Tidak rebutan kartu ini</span>';
+    else if(b===null) bidTxt = '<span class="muted">Tidak bid — waktu habis</span>';
+    else if(b===0) bidTxt = '<span class="muted">Pass</span>';
+    else bidTxt = b;
+    rows += '<tr class="'+(i===r.winIdx?'lead':'')+'"><td>'+escapeHTML(pl.name)+(pl.isBot?'<span class="bot-tag">BOT</span>':'')+(i===r.winIdx?' • Pemenang':'')+'</td><td class="num">'+bidTxt+'</td><td class="num">'+pl.coins+'</td></tr>';
+  });
+  $("revealTableBody").innerHTML = rows;
+  $("revealPlayers").innerHTML = playersHTML(-1);
+  if(G.inContest){
+    var moreContests = (G.contestIdx+1) < (G.contestQueue ? G.contestQueue.length : 0);
+    if(moreContests) $("btnNextCard").textContent = "Lanjut Bid Rebutan Berikutnya";
+    else if(G.pending.length>0) $("btnNextCard").textContent = "Yang Kalah Bid — Pick Lagi Kartu "+tierLabel(roundTier())+" Lain";
+    else if(G.roundIdx+1>=G.rounds.length) $("btnNextCard").textContent = "Selesai — Lihat Hasil Akhir";
+    else $("btnNextCard").textContent = "Lanjut Ronde Berikutnya — "+tierLabel(G.rounds[G.roundIdx+1]);
+  } else {
+    $("btnNextCard").textContent = "Lanjut";
+  }
+}
+$("btnNextCard").addEventListener("click",function(){
+  if(G.inContest){
+    G.contestIdx++;
+    startNextContest();
+    return;
+  }
+  nextPickRound();
+});
+
+/* ================= RESULT ================= */
+function showResult(){
+  stopTimer();
+  var ranked = G.players.map(function(pl,i){return {pl:pl,i:i,tp:totalPower(pl)}})
+    .sort(function(a,b){ if(b.tp!==a.tp) return b.tp-a.tp; return b.pl.coins-a.pl.coins });
+  var champ = ranked[0];
+  $("champName").textContent = champ.pl.name;
+  $("champPower").textContent = champ.tp;
+  var html="";
+  ranked.forEach(function(r,rank){
+    var cards = r.pl.slots.map(function(c){return cardHTML(c)}).join("");
+    var emptyNote = r.pl.slots.length<SLOTS ? '<p class="muted" style="margin:8px 0 0;font-size:13px;font-weight:600">Slot terisi '+r.pl.slots.length+' dari '+SLOTS+' — sisanya kosong karena kartu pool habis / kelewat pass.</p>' : "";
+    html += '<div class="panel rank-row'+(rank===0?' first':'')+'"><div class="rank-num">'+(rank+1)+'</div>'
+      + '<div style="flex:1;min-width:0"><div class="p-head" style="display:flex;align-items:center;gap:8px"><span class="avatar av-'+r.i+'" style="width:36px;height:36px;flex-basis:36px;font-size:15px">'+initials(r.pl.name)+'</span>'
+      + '<span style="font-weight:800;font-size:17px">'+escapeHTML(r.pl.name)+(r.pl.isBot?'<span class="bot-tag">BOT</span>':'')+'</span>'
+      + '<span style="margin-left:auto;text-align:right"><span style="display:block;font-family:\'Barlow Condensed\',sans-serif;font-weight:800;font-size:22px;color:var(--gold);line-height:1">'+r.tp+'</span><span style="font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.08em">TOTAL POWER • SISA '+r.pl.coins+' COIN</span></span></div>'
+      + '<div class="team-cards">'+cards+'</div>'+emptyNote+'</div></div>';
+  });
+  $("rankList").innerHTML = html;
+  show("screen-result"); setPhase("Hasil Akhir");
+}
+$("btnRematch").addEventListener("click",function(){
+  var next; do{ next=Math.floor(Math.random()*THEMES.length) }while(THEMES[next].id===G.theme.id && THEMES.length>1);
+  setupThemeIdx=next;
+  // keep same players (termasuk bot) & mode
+  var theme=THEMES[setupThemeIdx];
+  var mode=G.mode;
+  var players=G.players.map(function(p){return {name:p.name, coins:START_COINS, slots:[], isBot:!!p.isBot}});
+  var pool=buildPool(theme, players.length);
+  G={theme:theme,players:players,pool:pool,cardIdx:0,bids:[],bidderOrder:[],turnPos:0,bidValue:1,auctionNo:0,mode:mode,rounds:PICK_ROUNDS.slice(),roundIdx:0,pending:[],picks:{},pickQueue:[],pickPos:0,contestQueue:[],contestIdx:0,inContest:false,isRepick:false,lastPickFree:[],lastPickContested:[]};
+  startPickRound(false);
+});
+$("btnToSetup").addEventListener("click",function(){
+  stopTimer(); renderSetupTheme(); renderNameInputs(); show("screen-setup"); setPhase("Setup");
+});
+
+/* init */
+renderSetupTheme();
+renderNameInputs();
+</script>
+</body>
+</html>
